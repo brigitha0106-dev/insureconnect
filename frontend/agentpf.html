@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile — InsureConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true" || localStorage.getItem("userRole") !== "agent") {
+    window.location.href = "login.html";
+}
+</script>
+<style>
+:root {
+    --navy: #0f1f3d; --blue: #1a4fa3; --accent: #4a9eff;
+    --bg: #f0f4fb; --muted: #6b7f9e;
+    --card-shadow: 0 8px 32px rgba(15,31,61,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; }
+
+header { background: var(--navy); padding: 0 40px; height: 64px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+.logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: white; }
+.logo span { color: var(--accent); }
+nav a { color: #a8bdd4; text-decoration: none; margin-left: 24px; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+nav a:hover { color: white; }
+.logout-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white !important; padding: 7px 16px; border-radius: 8px; }
+
+.profile-hero { background: linear-gradient(135deg, var(--navy), #1a4fa3); padding: 50px 40px 90px; text-align: center; position: relative; overflow: hidden; }
+.profile-hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(74,158,255,0.15) 0%, transparent 70%); border-radius: 50%; }
+.big-avatar { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, #1a4fa3, var(--accent)); display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-size: 38px; font-weight: 700; color: white; margin: 0 auto 18px; border: 4px solid rgba(255,255,255,0.25); box-shadow: 0 8px 32px rgba(0,0,0,0.3); position: relative; z-index: 1; }
+.profile-hero h2 { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 700; color: white; margin-bottom: 6px; position: relative; z-index: 1; }
+.profile-hero p.sub { color: #a8bdd4; font-size: 14px; position: relative; z-index: 1; margin-bottom: 12px; }
+.role-badge { display: inline-block; background: rgba(74,158,255,0.2); border: 1px solid rgba(74,158,255,0.4); color: var(--accent); padding: 5px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; position: relative; z-index: 1; }
+
+.main { max-width: 720px; margin: -44px auto 60px; padding: 0 20px; position: relative; z-index: 10; }
+
+/* TABS */
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.tab-btn { flex: 1; padding: 10px; background: white; border: 2px solid #e2e8f0; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+.tab-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.card { background: white; border-radius: 16px; padding: 28px; box-shadow: var(--card-shadow); margin-bottom: 20px; animation: fadeUp 0.4s ease both; }
+.card-title { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #f0f4fb; }
+
+/* VIEW MODE */
+.info-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid #f5f7fb; font-size: 14px; }
+.info-row:last-child { border-bottom: none; }
+.info-row .label { color: var(--muted); font-weight: 500; }
+.info-row .value { font-weight: 600; color: var(--navy); }
+.published-badge { color: #00b894; font-weight: 600; }
+.unpublished-badge { color: #d97706; font-weight: 600; }
+
+.tag { display: inline-block; padding: 3px 10px; background: #e7effc; color: var(--blue); border-radius: 20px; font-size: 12px; font-weight: 500; margin-right: 5px; }
+
+/* EDIT MODE */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--navy); transition: border-color 0.2s; background: white; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
+.form-group textarea { resize: vertical; min-height: 90px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* CHECKBOXES */
+.checkbox-group { display: flex; gap: 16px; flex-wrap: wrap; }
+.checkbox-group label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.checkbox-group input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+.save-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; border: none; border-radius: 10px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: opacity 0.2s, transform 0.2s; }
+.save-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.success-msg { display: none; background: #e6faf6; border: 1px solid #00d4aa; color: #007a5e; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-top: 12px; text-align: center; }
+
+/* PREVIEW CARD */
+.preview-card { background: white; border-radius: 16px; padding: 24px; box-shadow: var(--card-shadow); border: 2px solid #e7effc; }
+.preview-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #f0f4fb; }
+.preview-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--accent)); display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: white; }
+.preview-name { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; color: #163a6b; }
+.preview-city { font-size: 13px; color: var(--muted); }
+.preview-about { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+.preview-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f4fb; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 600px) {
+    header { padding: 0 20px; }
+    .profile-hero { padding: 36px 20px 70px; }
+    .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Insure<span>Connect</span></div>
+    <nav>
+        <a href="agentdash.html">Dashboard</a>
+        <a href="agentpf.html">My Profile</a>
+        <a href="policies.html">Policies</a>
+        <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<div class="profile-hero">
+    <div class="big-avatar" id="bigAvatar">?</div>
+    <h2 id="heroName">My Profile</h2>
+    <p class="sub" id="heroEmail">—</p>
+    <div class="role-badge">✦ Insurance Agent</div>
+</div>
+
+<div class="main">
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('view')">👁 View Profile</button>
+        <button class="tab-btn" onclick="switchTab('edit')">✏️ Edit Profile</button>
+        <button class="tab-btn" onclick="switchTab('preview')">🔍 Preview</button>
+    </div>
+
+    <!-- VIEW TAB -->
+    <div class="tab-content active" id="tab-view">
+        <div class="card">
+            <div class="card-title">Profile Information</div>
+            <div class="info-row"><span class="label">👤 Name</span><span class="value" id="vName">—</span></div>
+            <div class="info-row"><span class="label">📧 Email</span><span class="value" id="vEmail">—</span></div>
+            <div class="info-row"><span class="label">📞 Phone</span><span class="value" id="vPhone">—</span></div>
+            <div class="info-row"><span class="label">📜 License No.</span><span class="value" id="vLicense">—</span></div>
+         <div class="info-row"><span class="label">📍 City</span><span class="value" id="vCity">—</span></div>
+         <div class="info-row"><span class="label">🏢 Company</span><span class="value" id="vCompany">—</span></div>
+            <div class="info-row"><span class="label">🛡️ Insurance Types</span><span class="value" id="vTypes">—</span></div>
+            <div class="info-row"><span class="label">ℹ️ About</span><span class="value" id="vAbout" style="max-width:300px;text-align:right">—</span></div>
+            <div class="info-row"><span class="label">📌 Status</span><span id="vStatus" class="published-badge">—</span></div>
+        </div>
+    </div>
+
+    <!-- EDIT TAB -->
+    <div class="tab-content" id="tab-edit">
+        <div class="card">
+            <div class="card-title">Edit Your Profile</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="eName" placeholder="Your name">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="ePhone" placeholder="Phone number">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>License Number</label>
+                    <input type="text" id="eLicense" placeholder="License number">
+                </div>
+                <div class="form-group">
+                    <label>City</label>
+                    <select id="eCity">
+                        <option value="">Select city</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Kochi">Kochi</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+    <label>Company</label>
+    <select id="eCompany">
+        <option value="">Select company...</option>
+    </select>
+</div>
+            <div class="form-group">
+                <label>Insurance Types</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" name="insType" value="Life"> Life</label>
+                    <label><input type="checkbox" name="insType" value="Health"> Health</label>
+                    <label><input type="checkbox" name="insType" value="Vehicle"> Vehicle</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>About You</label>
+                <textarea id="eAbout" placeholder="Describe your experience and specializations..."></textarea>
+            </div>
+            <button class="save-btn" onclick="saveProfile()">Save & Publish Profile</button>
+            <div class="success-msg" id="successMsg">✅ Profile saved and published!</div>
+        </div>
+    </div>
+
+    <!-- PREVIEW TAB -->
+    <div class="tab-content" id="tab-preview">
+        <div class="card">
+            <div class="card-title">How clients see your profile</div>
+            <div class="preview-card">
+                <div class="preview-header">
+                    <div class="preview-avatar" id="prevAvatar">?</div>
+                    <div>
+                        <div class="preview-name" id="prevName">Your Name</div>
+                        <div class="preview-city" id="prevCity">📍 City</div>
+                    </div>
+                </div>
+                <div id="prevTypes" style="margin-bottom:12px"></div>
+                <div class="preview-about" id="prevAbout">Your about section will appear here...</div>
+                <div class="preview-note">This is how your card appears to clients on the agents page</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const API = "http://localhost:4321";
+const token = localStorage.getItem("token");
+
+async function loadProfile() {
+    try {
+        // Load companies into dropdown first
+        const compRes = await fetch(`${API}/v1/companies`, { headers: { token } });
+        const companies = await compRes.json();
+        const compSelect = document.getElementById("eCompany");
+        compSelect.innerHTML = '<option value="">Select company...</option>';
+        companies.forEach(c => {
+            compSelect.innerHTML += `<option value="${c._id}">${c.name}</option>`;
+        });
+
+        const res = await fetch(`${API}/v1/agent/profile`, { headers: { token } });
+        const data = await res.json();
+        if (!res.ok) { return; }
+
+        const { user, profile } = data;
+        const name = user?.name || "—";
+        const email = user?.email || localStorage.getItem("userEmail") || "—";
+
+        document.getElementById("bigAvatar").textContent = name.charAt(0).toUpperCase();
+        document.getElementById("heroName").textContent = name;
+        document.getElementById("heroEmail").textContent = email;
+
+        // View tab
+        document.getElementById("vName").textContent = name;
+        document.getElementById("vEmail").textContent = email;
+        document.getElementById("vPhone").textContent = profile?.phone || "—";
+        document.getElementById("vLicense").textContent = profile?.licenseNumber || "—";
+        document.getElementById("vCity").textContent = profile?.city || "—";
+        document.getElementById("vCompany").textContent = profile?.company?.name || "—";
+        document.getElementById("vAbout").textContent = profile?.about || "—";
+        const types = profile?.insuranceTypes || [];
+        document.getElementById("vTypes").innerHTML = types.length > 0 ? types.map(t => `<span class="tag">${t}</span>`).join("") : "—";
+        document.getElementById("vStatus").textContent = profile?.isPublished ? "✅ Published" : "⚠️ Not Published";
+        document.getElementById("vStatus").className = profile?.isPublished ? "published-badge" : "unpublished-badge";
+
+        // Pre-fill edit
+        document.getElementById("eName").value = name !== "—" ? name : "";
+        document.getElementById("ePhone").value = profile?.phone || "";
+        document.getElementById("eLicense").value = profile?.licenseNumber || "";
+        document.getElementById("eAbout").value = profile?.about || "";
+        if (profile?.city) document.getElementById("eCity").value = profile.city;
+        if (profile?.company?._id) document.getElementById("eCompany").value = profile.company._id;
+        if (types.length > 0) {
+            document.querySelectorAll('input[name="insType"]').forEach(cb => {
+                cb.checked = types.includes(cb.value);
+            });
+        }
+
+        updatePreview(name, profile?.city, types, profile?.about);
+
+    } catch (err) {
+        console.log("Could not load profile");
+    }
+}
+async function saveProfile() {
+    const name = document.getElementById("eName").value.trim();
+    const phone = document.getElementById("ePhone").value.trim();
+    const licenseNumber = document.getElementById("eLicense").value.trim();
+    const city = document.getElementById("eCity").value;
+    const about = document.getElementById("eAbout").value.trim();
+    const insuranceTypes = Array.from(document.querySelectorAll('input[name="insType"]:checked')).map(c => c.value);
+    const company = document.getElementById("eCompany").value;
+
+    if (!name) return alert("Name is required");
+    if (!licenseNumber) return alert("License number is required");
+
+    try {
+        const res = await fetch(`${API}/v1/agent/profile`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", token },
+            body: JSON.stringify({ name, phone, licenseNumber, city, company, about, insuranceTypes, experience: 0, isPublished: true })
+        });
+
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || "Could not save"); return; }
+
+        localStorage.setItem("userName", name);
+        document.getElementById("successMsg").style.display = "block";
+        setTimeout(() => {
+            document.getElementById("successMsg").style.display = "none";
+            loadProfile();
+            switchTab('view');
+        }, 2000);
+
+    } catch (err) { alert("Server error. Make sure backend is running."); }
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    event.target.classList.add('active');
+}
+
+function logout() {
+    if (confirm("Are you sure you want to logout?")) { localStorage.clear(); window.location.href = "login.html"; }
+}
+
+loadProfile();
+</script>
+</body>
+</html>

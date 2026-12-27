@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Policy Explorer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI", Arial;
+    background:linear-gradient(180deg,#1a2b4c,#2f4f7a);
+}
+
+/* Header */
+header{
+    background:#1f335d;
+    color:white;
+    padding:16px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header nav a{
+    color:#e5ecf5;
+    text-decoration:none;
+    margin-left:20px;
+}
+
+/* Container */
+.container{
+    max-width:1100px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* Controls */
+.controls{
+    margin-bottom:20px;
+}
+
+.controls input,
+.controls select,
+.controls button{
+    padding:8px 12px;
+    margin:5px 5px 5px 0;
+}
+
+/* Table */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:left;
+}
+
+th{
+    background:#1f4fa3;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>InsureConnect</h2>
+    <nav>
+        <a href="agents.html">Home</a>
+        <a href="utilities.html">Utilities</a>
+        <a href="policies.html">Policies</a>
+        <a href="login.html">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h2>Policy Explorer</h2>
+
+    <div class="controls">
+
+        <input type="text"
+               id="searchInput"
+               placeholder="Search Policy"
+               onkeyup="searchPolicy()">
+
+        <select id="typeFilter" onchange="filterByType()">
+            <option value="">All Types</option>
+            <option value="Life">Life</option>
+            <option value="Health">Health</option>
+            <option value="Vehicle">Vehicle</option>
+        </select>
+
+        <button onclick="filterBonus()">Bonus Policies</button>
+        <button onclick="sortByPremium()">Sort by Premium</button>
+        <button onclick="totalPremium()">Total Premium</button>
+        <button onclick="highestCoverage()">Highest Coverage</button>
+
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Policy Name</th>
+                <th>Type</th>
+                <th>Premium (₹)</th>
+                <th>Coverage (₹)</th>
+                <th>Tenure (Years)</th>
+                <th>Bonus</th>
+                <th>Benefits</th>
+            </tr>
+        </thead>
+        <tbody id="policyTable"></tbody>
+    </table>
+
+</div>
+
+<script src="policies.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insurance Analyzer — InsureConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true") window.location.href = "login.html";
+</script>
+<style>
+:root {
+    --navy: #0f1f3d; --blue: #1a4fa3; --accent: #4a9eff;
+    --accent2: #00d4aa; --bg: #f0f4fb; --muted: #6b7f9e;
+    --card-shadow: 0 8px 32px rgba(15,31,61,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; }
+
+header { background: var(--navy); padding: 0 40px; height: 64px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+.logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: white; }
+.logo span { color: var(--accent); }
+nav a { color: #a8bdd4; text-decoration: none; margin-left: 24px; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+nav a:hover { color: white; }
+.logout-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white !important; padding: 7px 16px; border-radius: 8px; }
+
+.hero { background: linear-gradient(135deg, var(--navy) 0%, #1e3a6e 60%, #1a4fa3 100%); padding: 48px 40px 80px; text-align: center; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -80px; left: -80px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(0,212,170,0.1) 0%, transparent 70%); border-radius: 50%; }
+.hero p.tag { color: var(--accent2); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; position: relative; z-index: 1; }
+.hero h1 { font-family: 'Sora', sans-serif; font-size: 32px; font-weight: 800; color: white; margin-bottom: 10px; position: relative; z-index: 1; }
+.hero p.sub { color: #a8bdd4; font-size: 15px; position: relative; z-index: 1; }
+
+.main { max-width: 760px; margin: -40px auto 60px; padding: 0 20px; position: relative; z-index: 10; }
+
+/* STEPPER */
+.stepper { display: flex; justify-content: center; gap: 0; margin-bottom: 28px; }
+.step { display: flex; align-items: center; }
+.step-dot { width: 36px; height: 36px; border-radius: 50%; background: white; border: 2px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 700; color: var(--muted); transition: all 0.3s; flex-shrink: 0; }
+.step-dot.active { background: var(--blue); border-color: var(--blue); color: white; box-shadow: 0 4px 14px rgba(26,79,163,0.4); }
+.step-dot.done { background: var(--accent2); border-color: var(--accent2); color: white; }
+.step-line { width: 50px; height: 2px; background: #e2e8f0; transition: background 0.3s; }
+.step-line.done { background: var(--accent2); }
+
+/* FORM CARD */
+.form-card { background: white; border-radius: 20px; padding: 36px; box-shadow: var(--card-shadow); animation: fadeUp 0.4s ease both; }
+
+.step-content { display: none; }
+.step-content.active { display: block; }
+
+.step-title { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.step-subtitle { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+
+/* OPTIONS GRID */
+.options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+.option-card { padding: 16px 20px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+.option-card:hover { border-color: var(--accent); background: #f8fbff; }
+.option-card.selected { border-color: var(--blue); background: #f0f5ff; }
+.option-card .opt-icon { font-size: 24px; flex-shrink: 0; }
+.option-card h4 { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 2px; }
+.option-card p { font-size: 12px; color: var(--muted); }
+
+/* SLIDER */
+.slider-group { margin-bottom: 24px; }
+.slider-group label { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 12px; }
+.slider-group label span { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: var(--blue); }
+input[type="range"] { width: 100%; accent-color: var(--blue); height: 6px; cursor: pointer; }
+
+/* FORM GROUP */
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group select, .form-group input { width: 100%; padding: 11px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--navy); transition: border-color 0.2s; background: white; }
+.form-group select:focus, .form-group input:focus { outline: none; border-color: var(--accent); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* NAVIGATION */
+.step-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 20px; border-top: 1px solid #f0f4fb; }
+.btn-next { padding: 12px 28px; background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; border: none; border-radius: 10px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.btn-next:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-back { padding: 12px 20px; background: #f0f4fb; border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--muted); cursor: pointer; font-weight: 600; }
+.step-indicator { font-size: 13px; color: var(--muted); }
+
+/* RESULTS */
+.results-section { display: none; }
+.results-section.show { display: block; }
+
+.result-header { background: linear-gradient(135deg, var(--navy), #1a4fa3); border-radius: 20px; padding: 32px; text-align: center; margin-bottom: 20px; color: white; box-shadow: var(--card-shadow); }
+.result-header .emoji { font-size: 48px; margin-bottom: 12px; }
+.result-header h2 { font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+.result-header p { color: #a8bdd4; font-size: 14px; }
+
+.rec-cards { display: grid; gap: 16px; }
+.rec-card { background: white; border-radius: 16px; padding: 24px; box-shadow: var(--card-shadow); border-left: 4px solid var(--accent); animation: fadeUp 0.4s ease both; }
+.rec-card:nth-child(1) { animation-delay: 0.1s; border-left-color: #4a9eff; }
+.rec-card:nth-child(2) { animation-delay: 0.2s; border-left-color: #00d4aa; }
+.rec-card:nth-child(3) { animation-delay: 0.3s; border-left-color: #f59e0b; }
+
+.rec-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.rec-type { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: var(--navy); }
+.priority-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.priority-badge.high { background: #fee2e2; color: #dc2626; }
+.priority-badge.medium { background: #fff8e6; color: #d97706; }
+.priority-badge.low { background: #e6faf6; color: #059669; }
+
+.rec-details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+.rec-detail { text-align: center; padding: 12px; background: #f8faff; border-radius: 10px; }
+.rec-detail p.label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+.rec-detail p.val { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; color: var(--navy); }
+
+.rec-reason { font-size: 13px; color: var(--muted); line-height: 1.6; padding: 12px 14px; background: #f8faff; border-radius: 8px; }
+
+.action-btns { display: flex; gap: 12px; margin-top: 24px; }
+.btn-agents { flex: 1; padding: 13px; background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; border: none; border-radius: 10px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-decoration: none; text-align: center; }
+.btn-retry { padding: 13px 20px; background: #f0f4fb; border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--muted); cursor: pointer; font-weight: 600; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 600px) {
+    header { padding: 0 16px; }
+    .hero { padding: 36px 20px 70px; }
+    .options-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .rec-details { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Insure<span>Connect</span></div>
+    <nav>
+        <a href="agents.html">Agents</a>
+        <a href="policies.html">Policies</a>
+        <a href="compare.html">Compare</a>
+        <a href="analyzer.html">Analyzer</a>
+        <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<div class="hero">
+    <p class="tag">AI-Powered Tool</p>
+    <h1>Insurance Need Analyzer 🧠</h1>
+    <p class="sub">Answer a few questions and get personalized insurance recommendations</p>
+</div>
+
+<div class="main">
+
+    <!-- STEPPER -->
+    <div class="stepper">
+        <div class="step"><div class="step-dot active" id="dot1">1</div></div>
+        <div class="step"><div class="step-line" id="line1"></div></div>
+        <div class="step"><div class="step-dot" id="dot2">2</div></div>
+        <div class="step"><div class="step-line" id="line2"></div></div>
+        <div class="step"><div class="step-dot" id="dot3">3</div></div>
+        <div class="step"><div class="step-line" id="line3"></div></div>
+        <div class="step"><div class="step-dot" id="dot4">4</div></div>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="form-card" id="formCard">
+
+        <!-- STEP 1: Personal Info -->
+        <div class="step-content active" id="step1">
+            <h2 class="step-title">👤 About You</h2>
+            <p class="step-subtitle">Tell us a bit about yourself</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Your Age</label>
+                    <input type="number" id="age" placeholder="e.g. 32" min="18" max="70">
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="gender">
+                        <option value="">Select</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Occupation</label>
+                <select id="occupation">
+                    <option value="">Select</option>
+                    <option value="salaried">Salaried Employee</option>
+                    <option value="self-employed">Self Employed / Business</option>
+                    <option value="student">Student</option>
+                    <option value="retired">Retired</option>
+                </select>
+            </div>
+            <div class="slider-group">
+                <label>Monthly Income <span id="incomeDisplay">₹50,000</span></label>
+                <input type="range" id="income" min="0" max="500000" step="5000" value="50000" oninput="updateIncome()">
+            </div>
+            <div class="step-nav">
+                <span class="step-indicator">Step 1 of 4</span>
+                <button class="btn-next" onclick="nextStep(1)">Next →</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: Family -->
+        <div class="step-content" id="step2">
+            <h2 class="step-title">👨‍👩‍👧‍👦 Your Family</h2>
+            <p class="step-subtitle">Who are you looking to protect?</p>
+            <div class="form-group">
+                <label>Marital Status</label>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption(this, 'marital', 'single')">
+                        <span class="opt-icon">🧑</span>
+                        <div><h4>Single</h4><p>Just me</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'marital', 'married')">
+                        <span class="opt-icon">💑</span>
+                        <div><h4>Married</h4><p>With spouse</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="slider-group">
+                <label>Number of Dependents <span id="depsDisplay">2</span></label>
+                <input type="range" id="dependents" min="0" max="6" step="1" value="2" oninput="updateDeps()">
+            </div>
+            <div class="form-group">
+                <label>Any elderly parents to cover?</label>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption(this, 'parents', 'yes')">
+                        <span class="opt-icon">👴</span>
+                        <div><h4>Yes</h4><p>Cover parents too</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'parents', 'no')">
+                        <span class="opt-icon">🙅</span>
+                        <div><h4>No</h4><p>Not needed</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="step-nav">
+                <button class="btn-back" onclick="prevStep(2)">← Back</button>
+                <span class="step-indicator">Step 2 of 4</span>
+                <button class="btn-next" onclick="nextStep(2)">Next →</button>
+            </div>
+        </div>
+
+        <!-- STEP 3: Current Coverage -->
+        <div class="step-content" id="step3">
+            <h2 class="step-title">🛡️ Current Coverage</h2>
+            <p class="step-subtitle">What insurance do you already have?</p>
+            <div class="form-group">
+                <label>Existing Insurance</label>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption(this, 'existing', 'none')">
+                        <span class="opt-icon">❌</span>
+                        <div><h4>None</h4><p>Starting fresh</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'existing', 'health')">
+                        <span class="opt-icon">🏥</span>
+                        <div><h4>Health Only</h4><p>Have health insurance</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'existing', 'life')">
+                        <span class="opt-icon">💼</span>
+                        <div><h4>Life Only</h4><p>Have life insurance</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'existing', 'both')">
+                        <span class="opt-icon">✅</span>
+                        <div><h4>Both</h4><p>Health + Life</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Do you own a vehicle?</label>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption(this, 'vehicle', 'yes')">
+                        <span class="opt-icon">🚗</span>
+                        <div><h4>Yes</h4><p>Car or bike</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'vehicle', 'no')">
+                        <span class="opt-icon">🚶</span>
+                        <div><h4>No</h4><p>No vehicle</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="step-nav">
+                <button class="btn-back" onclick="prevStep(3)">← Back</button>
+                <span class="step-indicator">Step 3 of 4</span>
+                <button class="btn-next" onclick="nextStep(3)">Next →</button>
+            </div>
+        </div>
+
+        <!-- STEP 4: Goals -->
+        <div class="step-content" id="step4">
+            <h2 class="step-title">🎯 Your Goals</h2>
+            <p class="step-subtitle">What matters most to you?</p>
+            <div class="form-group">
+                <label>Primary Goal</label>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption(this, 'goal', 'family-protection')">
+                        <span class="opt-icon">👨‍👩‍👧</span>
+                        <div><h4>Family Protection</h4><p>Secure loved ones</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'goal', 'health-cover')">
+                        <span class="opt-icon">🏥</span>
+                        <div><h4>Health Cover</h4><p>Medical expenses</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'goal', 'investment')">
+                        <span class="opt-icon">📈</span>
+                        <div><h4>Investment</h4><p>Grow savings</p></div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'goal', 'vehicle-safety')">
+                        <span class="opt-icon">🚗</span>
+                        <div><h4>Vehicle Safety</h4><p>Protect my vehicle</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="slider-group">
+                <label>Monthly Budget for Insurance <span id="budgetDisplay">₹2,000</span></label>
+                <input type="range" id="budget" min="500" max="20000" step="500" value="2000" oninput="updateBudget()">
+            </div>
+            <div class="step-nav">
+                <button class="btn-back" onclick="prevStep(4)">← Back</button>
+                <span class="step-indicator">Step 4 of 4</span>
+                <button class="btn-next" onclick="analyze()" style="background:linear-gradient(135deg,#00d4aa,#1a4fa3)">🔍 Analyze</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-section" id="results">
+        <div class="result-header">
+            <div class="emoji">🎯</div>
+            <h2>Your Personalized Plan</h2>
+            <p id="resultSummary">Based on your profile, here are our recommendations</p>
+        </div>
+        <div class="rec-cards" id="recCards"></div>
+        <div class="action-btns">
+            <a href="agents.html" class="btn-agents">👨‍💼 Find Matching Agents</a>
+            <button class="btn-retry" onclick="restart()">🔄 Start Over</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const answers = { marital: '', parents: '', existing: '', vehicle: '', goal: '' };
+let currentStep = 1;
+
+function updateIncome() {
+    const v = document.getElementById("income").value;
+    document.getElementById("incomeDisplay").textContent = "₹" + Number(v).toLocaleString();
+}
+function updateDeps() {
+    document.getElementById("depsDisplay").textContent = document.getElementById("dependents").value;
+}
+function updateBudget() {
+    const v = document.getElementById("budget").value;
+    document.getElementById("budgetDisplay").textContent = "₹" + Number(v).toLocaleString();
+}
+
+function selectOption(el, key, val) {
+    const group = el.parentElement;
+    group.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[key] = val;
+}
+
+function nextStep(from) {
+    if (from === 1) {
+        if (!document.getElementById("age").value) { alert("Please enter your age"); return; }
+        if (!document.getElementById("occupation").value) { alert("Please select occupation"); return; }
+    }
+    goToStep(from + 1);
+}
+
+function prevStep(from) { goToStep(from - 1); }
+
+function goToStep(n) {
+    document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+    document.getElementById(`step${n}`).classList.add('active');
+
+    for (let i = 1; i <= 4; i++) {
+        const dot = document.getElementById(`dot${i}`);
+        dot.className = 'step-dot' + (i < n ? ' done' : i === n ? ' active' : '');
+        dot.textContent = i < n ? '✓' : i;
+    }
+    for (let i = 1; i <= 3; i++) {
+        document.getElementById(`line${i}`).className = 'step-line' + (i < n ? ' done' : '');
+    }
+    currentStep = n;
+}
+
+function analyze() {
+    const occupation = document.getElementById("occupation").value;
+    const age = Number(document.getElementById("age").value);
+    const income = Number(document.getElementById("income").value);
+    const dependents = Number(document.getElementById("dependents").value);
+    const budget = Number(document.getElementById("budget").value);
+    const { marital, parents, existing, vehicle, goal } = answers;
+
+    const recs = [];
+
+// HEALTH INSURANCE
+if (existing !== 'health' && existing !== 'both') {
+    let coverage, premium;
+
+    if (occupation === 'student' || income === 0) {
+        coverage = 200000;
+        premium = 300;
+    } else if (income >= 80000) {
+        coverage = 1000000;
+        premium = Math.round(coverage * 0.014 / 12);
+    } else if (income >= 40000) {
+        coverage = 500000;
+        premium = Math.round(coverage * 0.014 / 12);
+    } else {
+        coverage = 300000;
+        premium = Math.round(coverage * 0.014 / 12);
+    }
+
+    const familySize = dependents + (marital === 'married' ? 2 : 1) + (parents === 'yes' ? 2 : 0);
+    recs.push({
+        type: "🏥 Health Insurance",
+        priority: dependents > 0 || parents === 'yes' ? 'high' : 'medium',
+        coverage: `₹${coverage.toLocaleString()}`,
+        premium: `₹${premium.toLocaleString()}/mo`,
+        tenure: "1 year (renewable)",
+        reason: occupation === 'student' || income === 0
+            ? `As a student with no income, a basic health cover of ₹${coverage.toLocaleString()} is affordable and essential for medical emergencies.`
+            : `With ${familySize} family member${familySize > 1 ? 's' : ''} to protect, a health plan covering ₹${coverage.toLocaleString()} is essential.`
+    });
+}
+
+// LIFE INSURANCE — skip if student or no income
+if (existing !== 'life' && existing !== 'both' && (dependents > 0 || marital === 'married') && income > 0 && occupation !== 'student') {
+    const coverage = income * 120;
+    const premium = Math.round(coverage * 0.004 / 12);
+    recs.push({
+        type: "💼 Life Insurance",
+        priority: dependents > 1 ? 'high' : 'medium',
+        coverage: `₹${coverage.toLocaleString()}`,
+        premium: `₹${Math.min(premium, budget * 0.4).toLocaleString()}/mo`,
+        tenure: "20-30 years",
+        reason: `As a ${marital === 'married' ? 'married person' : 'person'} with ${dependents} dependent${dependents !== 1 ? 's' : ''}, a term life plan ensures financial security for your family.`
+    });
+}
+
+    // VEHICLE INSURANCE
+    if (vehicle === 'yes') {
+        recs.push({
+            type: "🚗 Vehicle Insurance",
+            priority: 'high',
+            coverage: "Comprehensive",
+            premium: "₹3,000–8,000/year",
+            tenure: "1 year (renewable)",
+            reason: "Comprehensive vehicle insurance protects against accidents, theft, and third-party liability. Legally mandatory for all vehicles on Indian roads."
+        });
+    }
+
+    // INVESTMENT PLAN
+    if (goal === 'investment' && income >= 50000) {
+        recs.push({
+            type: "📈 ULIP / Endowment Plan",
+            priority: 'low',
+            coverage: `₹${(income * 60).toLocaleString()}`,
+            premium: `₹${Math.round(budget * 0.5).toLocaleString()}/mo`,
+            tenure: "15-20 years",
+            reason: "An investment-linked insurance plan gives you both insurance coverage and potential market-linked returns, ideal for long-term wealth creation."
+        });
+    }
+
+    if (recs.length === 0) {
+        recs.push({
+            type: "✅ You're Well Covered!",
+            priority: 'low',
+            coverage: "—",
+            premium: "—",
+            tenure: "—",
+            reason: "Based on your answers, your current insurance coverage appears adequate. Consider reviewing annually or when your life situation changes."
+        });
+    }
+
+    // Show results
+    document.getElementById("formCard").style.display = "none";
+    document.querySelector(".stepper").style.display = "none";
+    const results = document.getElementById("results");
+    results.classList.add("show");
+
+    document.getElementById("resultSummary").textContent = `Based on your age (${age}), income (₹${income.toLocaleString()}/mo) and family profile`;
+
+    document.getElementById("recCards").innerHTML = recs.map((r, i) => `
+        <div class="rec-card" style="animation-delay:${i * 0.1}s">
+            <div class="rec-card-header">
+                <div class="rec-type">${r.type}</div>
+                <span class="priority-badge ${r.priority}">${r.priority === 'high' ? '🔴 High Priority' : r.priority === 'medium' ? '🟡 Recommended' : '🟢 Optional'}</span>
+            </div>
+            <div class="rec-details">
+                <div class="rec-detail"><p class="label">Coverage</p><p class="val">${r.coverage}</p></div>
+                <div class="rec-detail"><p class="label">Est. Premium</p><p class="val">${r.premium}</p></div>
+                <div class="rec-detail"><p class="label">Tenure</p><p class="val">${r.tenure}</p></div>
+            </div>
+            <div class="rec-reason">${r.reason}</div>
+        </div>
+    `).join('');
+
+    results.scrollIntoView({ behavior: 'smooth' });
+}
+
+function restart() {
+    document.getElementById("formCard").style.display = "block";
+    document.querySelector(".stepper").style.display = "flex";
+    document.getElementById("results").classList.remove("show");
+    goToStep(1);
+}
+
+function logout() {
+    if (confirm("Logout?")) { localStorage.clear(); window.location.href = "login.html"; }
+}
+</script>
+</body>
+</html>

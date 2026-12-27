@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Requests — InsureConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true" || localStorage.getItem("userRole") !== "client") {
+    window.location.href = "login.html";
+}
+</script>
+<style>
+:root {
+    --navy: #0f1f3d; --blue: #1a4fa3; --accent: #4a9eff;
+    --bg: #f0f4fb; --muted: #6b7f9e;
+    --card-shadow: 0 8px 32px rgba(15,31,61,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; }
+
+header { background: var(--navy); padding: 0 40px; height: 64px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+.logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: white; }
+.logo span { color: var(--accent); }
+nav a { color: #a8bdd4; text-decoration: none; margin-left: 24px; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+nav a:hover, nav a.active { color: white; }
+.logout-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white !important; padding: 7px 16px; border-radius: 8px; }
+
+.hero { background: linear-gradient(135deg, var(--navy) 0%, #1e3a6e 60%, #1a4fa3 100%); padding: 40px 40px 70px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(74,158,255,0.12) 0%, transparent 70%); border-radius: 50%; }
+.hero-content { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; }
+.hero-content p.greeting { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.hero-content h1 { font-family: 'Sora', sans-serif; font-size: 30px; font-weight: 700; color: white; margin-bottom: 8px; }
+.hero-content p.sub { color: #a8bdd4; font-size: 14px; }
+
+.main { max-width: 860px; margin: -30px auto 60px; padding: 0 20px; position: relative; z-index: 10; }
+
+/* FILTER TABS */
+.filter-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-tab { padding: 8px 18px; border-radius: 20px; border: 1.5px solid #e2e8f0; background: white; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+.filter-tab.active { background: var(--blue); border-color: var(--blue); color: white; }
+
+/* REQUEST CARDS */
+.request-card { background: white; border-radius: 16px; padding: 24px; box-shadow: var(--card-shadow); margin-bottom: 16px; border-left: 4px solid #e2e8f0; animation: fadeUp 0.4s ease both; transition: transform 0.2s; }
+.request-card.pending { border-left-color: #f59e0b; }
+.request-card.responded { border-left-color: #10b981; }
+.request-card.closed { border-left-color: #6b7280; }
+.request-card:hover { transform: translateY(-2px); }
+
+.req-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.req-title h4 { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+.req-title p { font-size: 12px; color: var(--muted); }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge.pending { background: #fff8e6; color: #d97706; }
+.badge.responded { background: #e6faf6; color: #059669; }
+.badge.closed { background: #f3f4f6; color: #6b7280; }
+
+.req-type { display: inline-block; padding: 3px 10px; background: #e7effc; color: var(--blue); border-radius: 20px; font-size: 12px; font-weight: 500; margin-bottom: 10px; }
+.req-date { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.req-description { font-size: 14px; color: #4a5568; line-height: 1.6; padding: 12px 16px; background: #f8faff; border-radius: 8px; margin-bottom: 14px; }
+
+/* AGENT SECTION */
+.agent-info { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f0f4fb; border-radius: 8px; margin-bottom: 14px; }
+.agent-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--accent)); display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700; color: white; flex-shrink: 0; }
+.agent-details p.name { font-size: 14px; font-weight: 600; color: var(--navy); }
+.agent-details p.email { font-size: 12px; color: var(--muted); }
+
+/* AGENT RESPONSE */
+.agent-response { background: #e6faf6; border: 1px solid #a7f3d0; border-radius: 10px; padding: 16px; margin-top: 4px; }
+.agent-response .resp-label { font-size: 11px; font-weight: 700; color: #059669; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.agent-response .resp-text { font-size: 14px; color: #065f46; line-height: 1.7; }
+.agent-response .resp-date { font-size: 11px; color: #6ee7b7; margin-top: 8px; }
+
+/* WAITING STATE */
+.waiting-response { background: #fff8e6; border: 1px solid #fde68a; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+.waiting-response p { font-size: 13px; color: #92400e; font-weight: 500; }
+
+.empty-state { text-align: center; padding: 60px 20px; background: white; border-radius: 16px; box-shadow: var(--card-shadow); color: var(--muted); }
+.empty-state .emoji { font-size: 44px; margin-bottom: 14px; }
+.empty-state h3 { font-family: 'Sora', sans-serif; color: var(--navy); margin-bottom: 8px; }
+.empty-state a { display: inline-block; margin-top: 16px; padding: 10px 24px; background: var(--blue); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+.mark-done-btn { margin-top: 14px; padding: 10px 20px; background: linear-gradient(135deg, #059669, #00d4aa); color: white; border: none; border-radius: 8px; font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+.mark-done-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.closed-banner { margin-top: 14px; padding: 10px 16px; background: #f3f4f6; border-radius: 8px; font-size: 13px; color: #6b7280; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.toast { position: fixed; bottom: 30px; right: 30px; background: #0f1f3d; color: white; padding: 14px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; z-index: 999; transform: translateY(100px); opacity: 0; transition: all 0.3s; pointer-events: none; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-left: 4px solid #00d4aa; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+    header { padding: 0 16px; }
+    .hero { padding: 28px 20px 60px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Insure<span>Connect</span></div>
+    <nav>
+        <a href="agents.html">Browse Agents</a>
+        <a href="myrequests.html" class="active">My Requests</a>
+        <a href="policies.html">Policies</a>
+        <a href="clientpf.html">Profile</a>
+        <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<div class="hero">
+    <div class="hero-content">
+        <p class="greeting">My Requests</p>
+        <h1>Track Your Insurance Requests 📋</h1>
+        <p class="sub">See your submitted requests and agent responses</p>
+    </div>
+</div>
+
+<div class="main">
+    <!-- FILTER TABS -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterRequests('all', this)">All</button>
+        <button class="filter-tab" onclick="filterRequests('pending', this)">⏳ Pending</button>
+        <button class="filter-tab" onclick="filterRequests('responded', this)">✅ Responded</button>
+        <button class="filter-tab" onclick="filterRequests('closed', this)">🔒 Closed</button>
+    </div>
+
+    <div id="requestsContainer">
+        <div class="empty-state">
+            <div class="emoji">⏳</div>
+            <p>Loading your requests...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = "http://localhost:4321";
+const token = localStorage.getItem("token");
+let allRequests = [];
+
+async function loadRequests() {
+    try {
+        const res = await fetch(`${API}/v1/client/requests`, { headers: { token } });
+        allRequests = await res.json();
+        if (!res.ok) { showEmpty(); return; }
+        renderRequests(allRequests);
+    } catch (err) {
+        showEmpty();
+    }
+}
+
+function renderRequests(requests) {
+    const container = document.getElementById("requestsContainer");
+
+    if (requests.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="emoji">📭</div>
+                <h3>No Requests Found</h3>
+                <p>Browse agents and send your first insurance request!</p>
+                <a href="agents.html">Browse Agents →</a>
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = requests.map((r, i) => {
+        const agent = r.agentId;
+        const agentName = agent?.name || 'Your Agent';
+
+        return `
+        <div class="request-card ${r.status}" style="animation-delay:${i * 0.07}s">
+            <div class="req-header">
+                <div class="req-title">
+                    <h4>Insurance Request</h4>
+                    <p>Submitted ${new Date(r.createdAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}</p>
+                </div>
+                <span class="badge ${r.status}">
+                    ${ r.status === 'pending' ? '⏳' : r.status === 'responded' ? '✅' : '🔒' }
+                    ${r.status.charAt(0).toUpperCase() + r.status.slice(1)}
+                </span>
+            </div>
+
+            <div><span class="req-type">🛡️ ${r.type}</span></div>
+            <div class="req-description">${r.description || 'No description provided.'}</div>
+
+            ${agent ? `
+                <div class="agent-info">
+                    <div class="agent-avatar">${agentName.charAt(0).toUpperCase()}</div>
+                    <div class="agent-details">
+                        <p class="name">Agent: ${agentName}</p>
+                        <p class="email">${agent.email || ''}</p>
+                    </div>
+                </div>
+            ` : ''}
+
+            ${r.agentResponse ? `
+                <div class="agent-response">
+                    <div class="resp-label">💬 Agent Response</div>
+                    <div class="resp-text">${r.agentResponse}</div>
+                    <div class="resp-date">Replied on ${r.respondedAt ? new Date(r.respondedAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) : ''}</div>
+                </div>
+            ` : r.status === 'pending' ? `
+                <div class="waiting-response">
+                    <span>⏳</span>
+                    <p>Waiting for agent response...</p>
+                </div>
+            ` : ''}
+
+            ${r.status === 'responded' ? `
+                <button class="mark-done-btn" onclick="markDone('${r._id}')">🔒 Mark as Done</button>
+            ` : r.status === 'closed' ? `
+                <div class="closed-banner">🔒 You marked this request as done</div>
+            ` : ''}
+        </div>`;
+    }).join('');
+}
+
+function filterRequests(status, btn) {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = status === 'all' ? allRequests : allRequests.filter(r => r.status === status);
+    renderRequests(filtered);
+}
+
+function showEmpty() {
+    document.getElementById("requestsContainer").innerHTML = `
+        <div class="empty-state">
+            <div class="emoji">⚠️</div>
+            <h3>Could not load requests</h3>
+            <p>Make sure the backend is running.</p>
+        </div>`;
+}
+
+function logout() {
+    if (confirm("Are you sure you want to logout?")) { localStorage.clear(); window.location.href = "login.html"; }
+}
+
+async function markDone(id) {
+    try {
+        const res = await fetch(`${API}/v1/client/requests/${id}/close`, {
+            method: "PATCH",
+            headers: { token }
+        });
+        if (!res.ok) { showToast("Could not close request", "error"); return; }
+        showToast("Request marked as done! 🔒");
+        loadRequests();
+    } catch (err) { showToast("Server error", "error"); }
+}
+
+function showToast(msg, type = "success") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = "toast", 3500);
+}
+
+loadRequests();
+</script>
+<div class="toast" id="toast"></div>
+</body>
+</html>
+

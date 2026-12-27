@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare Policies — InsureConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true") window.location.href = "login.html";
+</script>
+<style>
+:root {
+    --navy: #0f1f3d; --blue: #1a4fa3; --accent: #4a9eff;
+    --bg: #f0f4fb; --muted: #6b7f9e;
+    --card-shadow: 0 8px 32px rgba(15,31,61,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; }
+
+header { background: var(--navy); padding: 0 40px; height: 64px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+.logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: white; }
+.logo span { color: var(--accent); }
+nav a { color: #a8bdd4; text-decoration: none; margin-left: 24px; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+nav a:hover { color: white; }
+.logout-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white !important; padding: 7px 16px; border-radius: 8px; }
+
+.hero { background: linear-gradient(135deg, var(--navy) 0%, #1e3a6e 60%, #1a4fa3 100%); padding: 48px 40px 80px; position: relative; overflow: hidden; text-align: center; }
+.hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(74,158,255,0.12) 0%, transparent 70%); border-radius: 50%; }
+.hero p.tag { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; position: relative; z-index: 1; }
+.hero h1 { font-family: 'Sora', sans-serif; font-size: 32px; font-weight: 800; color: white; margin-bottom: 10px; position: relative; z-index: 1; }
+.hero p.sub { color: #a8bdd4; font-size: 15px; position: relative; z-index: 1; }
+
+.main { max-width: 1100px; margin: -40px auto 60px; padding: 0 20px; position: relative; z-index: 10; }
+
+/* SELECTOR CARDS */
+.selector-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; margin-bottom: 28px; }
+.vs-badge { background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; font-family: 'Sora', sans-serif; font-weight: 800; font-size: 18px; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(74,158,255,0.4); flex-shrink: 0; }
+
+.policy-selector { background: white; border-radius: 16px; padding: 20px; box-shadow: var(--card-shadow); animation: fadeUp 0.4s ease both; }
+.policy-selector:nth-child(1) { animation-delay: 0.1s; }
+.policy-selector:nth-child(3) { animation-delay: 0.2s; }
+.policy-selector label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.policy-selector select { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--navy); background: white; cursor: pointer; transition: border-color 0.2s; }
+.policy-selector select:focus { outline: none; border-color: var(--accent); }
+
+.compare-btn { display: block; width: 100%; padding: 14px; background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; border: none; border-radius: 12px; font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 28px; transition: opacity 0.2s, transform 0.2s; box-shadow: 0 6px 20px rgba(26,79,163,0.3); }
+.compare-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+/* COMPARISON TABLE */
+.comparison-card { background: white; border-radius: 20px; box-shadow: var(--card-shadow); overflow: hidden; animation: fadeUp 0.5s 0.2s ease both; display: none; }
+.comparison-card.show { display: block; }
+
+.comp-header { display: grid; grid-template-columns: 200px 1fr 1fr; background: var(--navy); }
+.comp-header-cell { padding: 24px 28px; }
+.comp-header-cell.label-col { background: rgba(255,255,255,0.04); }
+.comp-header-cell h3 { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; color: white; margin-bottom: 4px; }
+.comp-header-cell .type-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; background: rgba(74,158,255,0.25); color: var(--accent); }
+.comp-header-cell .price { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 800; color: white; margin-top: 8px; }
+.comp-header-cell .price span { font-size: 13px; font-weight: 400; color: #a8bdd4; }
+
+.comp-row { display: grid; grid-template-columns: 200px 1fr 1fr; border-bottom: 1px solid #f0f4fb; transition: background 0.15s; }
+.comp-row:last-child { border-bottom: none; }
+.comp-row:hover { background: #fafbff; }
+.comp-cell { padding: 16px 28px; font-size: 14px; display: flex; align-items: center; }
+.comp-cell.row-label { color: var(--muted); font-weight: 600; font-size: 13px; background: #fafbff; border-right: 1px solid #f0f4fb; }
+.comp-cell.value { color: var(--navy); font-weight: 500; }
+.comp-cell.winner { color: #059669; font-weight: 700; background: #f0fdf8; }
+.comp-cell.winner::after { content: ' ✓'; color: #059669; }
+
+.benefit-tag { display: inline-block; padding: 3px 8px; background: #e7effc; color: var(--blue); border-radius: 6px; font-size: 12px; margin: 2px; }
+
+/* RECOMMENDATION BANNER */
+.rec-banner { margin-top: 20px; background: linear-gradient(135deg, #e6faf6, #f0fdf8); border: 1px solid #a7f3d0; border-radius: 14px; padding: 20px 24px; display: none; animation: fadeUp 0.4s ease both; }
+.rec-banner.show { display: flex; align-items: center; gap: 16px; }
+.rec-banner .icon { font-size: 32px; }
+.rec-banner h4 { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; color: #065f46; margin-bottom: 4px; }
+.rec-banner p { font-size: 13px; color: #059669; }
+
+.empty-compare { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-compare .emoji { font-size: 48px; margin-bottom: 14px; }
+.empty-compare h3 { font-family: 'Sora', sans-serif; color: var(--navy); margin-bottom: 8px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+    header { padding: 0 16px; }
+    .hero { padding: 36px 20px 70px; }
+    .selector-row { grid-template-columns: 1fr; }
+    .vs-badge { margin: 0 auto; }
+    .comp-header { grid-template-columns: 120px 1fr 1fr; }
+    .comp-row { grid-template-columns: 120px 1fr 1fr; }
+    .comp-cell { padding: 12px 14px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Insure<span>Connect</span></div>
+    <nav>
+        <a href="agents.html">Agents</a>
+        <a href="policies.html">Policies</a>
+        <a href="compare.html">Compare</a>
+        <a href="analyzer.html">Analyzer</a>
+        <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<div class="hero">
+    <p class="tag">Smart Tools</p>
+    <h1>Compare Insurance Policies ⚖️</h1>
+    <p class="sub">Select two policies and see them side by side</p>
+</div>
+
+<div class="main">
+    <div class="selector-row">
+        <div class="policy-selector">
+            <label>Policy A</label>
+            <select id="policyA"><option value="">Select a policy...</option></select>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="policy-selector">
+            <label>Policy B</label>
+            <select id="policyB"><option value="">Select a policy...</option></select>
+        </div>
+    </div>
+
+    <button class="compare-btn" onclick="compare()">⚖️ Compare Policies</button>
+
+    <div class="comparison-card" id="comparisonCard">
+        <div id="comparisonContent"></div>
+    </div>
+
+    <div class="rec-banner" id="recBanner">
+        <div class="icon">🏆</div>
+        <div>
+            <h4 id="recTitle">Better Value</h4>
+            <p id="recText"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = "http://localhost:4321";
+const token = localStorage.getItem("token");
+let policies = [];
+
+async function loadPolicies() {
+    try {
+        const res = await fetch(`${API}/v1/policies`, { headers: { token } });
+        policies = await res.json();
+        const optionsA = document.getElementById("policyA");
+        const optionsB = document.getElementById("policyB");
+        policies.forEach(p => {
+            optionsA.innerHTML += `<option value="${p._id}">${p.policyName} (${p.type})</option>`;
+            optionsB.innerHTML += `<option value="${p._id}">${p.policyName} (${p.type})</option>`;
+        });
+    } catch (err) { console.error(err); }
+}
+
+function compare() {
+    const idA = document.getElementById("policyA").value;
+    const idB = document.getElementById("policyB").value;
+
+    if (!idA || !idB) { alert("Please select both policies"); return; }
+    if (idA === idB) { alert("Please select two different policies"); return; }
+
+    const a = policies.find(p => p._id === idA);
+    const b = policies.find(p => p._id === idB);
+
+    const card = document.getElementById("comparisonCard");
+    card.classList.add("show");
+
+    // Determine winners for each row
+    const aWinsPremium = a.premium < b.premium;
+    const bWinsPremium = b.premium < a.premium;
+    const aWinsCoverage = (a.coverageDetails?.amount || 0) > (b.coverageDetails?.amount || 0);
+    const bWinsCoverage = (b.coverageDetails?.amount || 0) > (a.coverageDetails?.amount || 0);
+    const aWinsTenure = (a.coverageDetails?.tenureYears || 0) > (b.coverageDetails?.tenureYears || 0);
+    const bWinsTenure = (b.coverageDetails?.tenureYears || 0) > (a.coverageDetails?.tenureYears || 0);
+    const aWinsBonus = (a.coverageDetails?.bonus || 0) > (b.coverageDetails?.bonus || 0);
+    const bWinsBonus = (b.coverageDetails?.bonus || 0) > (a.coverageDetails?.bonus || 0);
+
+    document.getElementById("comparisonContent").innerHTML = `
+        <div class="comp-header">
+            <div class="comp-header-cell label-col"></div>
+            <div class="comp-header-cell">
+                <span class="type-badge">${a.type}</span>
+                <h3>${a.policyName}</h3>
+                <div class="price">₹${a.premium?.toLocaleString()}<span>/month</span></div>
+            </div>
+            <div class="comp-header-cell">
+                <span class="type-badge">${b.type}</span>
+                <h3>${b.policyName}</h3>
+                <div class="price">₹${b.premium?.toLocaleString()}<span>/month</span></div>
+            </div>
+        </div>
+
+        <div class="comp-row">
+            <div class="comp-cell row-label">💰 Monthly Premium</div>
+            <div class="comp-cell ${aWinsPremium ? 'winner' : 'value'}">₹${a.premium?.toLocaleString()}/mo</div>
+            <div class="comp-cell ${bWinsPremium ? 'winner' : 'value'}">₹${b.premium?.toLocaleString()}/mo</div>
+        </div>
+        <div class="comp-row">
+            <div class="comp-cell row-label">🛡️ Coverage Amount</div>
+            <div class="comp-cell ${aWinsCoverage ? 'winner' : 'value'}">₹${(a.coverageDetails?.amount || 0).toLocaleString()}</div>
+            <div class="comp-cell ${bWinsCoverage ? 'winner' : 'value'}">₹${(b.coverageDetails?.amount || 0).toLocaleString()}</div>
+        </div>
+        <div class="comp-row">
+            <div class="comp-cell row-label">📅 Tenure</div>
+            <div class="comp-cell ${aWinsTenure ? 'winner' : 'value'}">${a.coverageDetails?.tenureYears || '—'} years</div>
+            <div class="comp-cell ${bWinsTenure ? 'winner' : 'value'}">${b.coverageDetails?.tenureYears || '—'} years</div>
+        </div>
+        <div class="comp-row">
+            <div class="comp-cell row-label">🎁 Bonus</div>
+            <div class="comp-cell ${aWinsBonus ? 'winner' : 'value'}">₹${(a.coverageDetails?.bonus || 0).toLocaleString()}</div>
+            <div class="comp-cell ${bWinsBonus ? 'winner' : 'value'}">₹${(b.coverageDetails?.bonus || 0).toLocaleString()}</div>
+        </div>
+        <div class="comp-row">
+            <div class="comp-cell row-label">✅ Benefits</div>
+            <div class="comp-cell value">${(a.benefits || []).map(b => `<span class="benefit-tag">${b}</span>`).join('') || '—'}</div>
+            <div class="comp-cell value">${(b.benefits || []).map(b => `<span class="benefit-tag">${b}</span>`).join('') || '—'}</div>
+        </div>
+        <div class="comp-row">
+            <div class="comp-cell row-label">📌 Status</div>
+            <div class="comp-cell value">${a.isActive ? '✅ Active' : '❌ Inactive'}</div>
+            <div class="comp-cell value">${b.isActive ? '✅ Active' : '❌ Inactive'}</div>
+        </div>
+    `;
+
+    // Recommendation
+    const aScore = (aWinsPremium ? 1 : 0) + (aWinsCoverage ? 1 : 0) + (aWinsTenure ? 1 : 0) + (aWinsBonus ? 1 : 0);
+    const bScore = (bWinsPremium ? 1 : 0) + (bWinsCoverage ? 1 : 0) + (bWinsTenure ? 1 : 0) + (bWinsBonus ? 1 : 0);
+    const banner = document.getElementById("recBanner");
+    banner.classList.add("show");
+    if (aScore > bScore) {
+        document.getElementById("recTitle").textContent = `🏆 ${a.policyName} is the better choice`;
+        document.getElementById("recText").textContent = `Wins in ${aScore} out of 4 categories compared to ${b.policyName}`;
+    } else if (bScore > aScore) {
+        document.getElementById("recTitle").textContent = `🏆 ${b.policyName} is the better choice`;
+        document.getElementById("recText").textContent = `Wins in ${bScore} out of 4 categories compared to ${a.policyName}`;
+    } else {
+        document.getElementById("recTitle").textContent = "🤝 It's a tie!";
+        document.getElementById("recText").textContent = "Both policies are equally matched. Choose based on your specific needs.";
+    }
+
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function logout() {
+    if (confirm("Logout?")) { localStorage.clear(); window.location.href = "login.html"; }
+}
+
+loadPolicies();
+</script>
+</body>
+</html>

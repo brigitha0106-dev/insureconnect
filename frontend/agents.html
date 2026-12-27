@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — InsureConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true" || localStorage.getItem("userRole") !== "client") {
+    window.location.href = "login.html";
+}
+</script>
+<style>
+:root {
+    --navy: #0f1f3d; --blue: #1a4fa3; --accent: #4a9eff;
+    --bg: #f0f4fb; --muted: #6b7f9e;
+    --card-shadow: 0 8px 32px rgba(15,31,61,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; }
+header { background: var(--navy); padding: 0 40px; height: 64px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+.logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: white; }
+.logo span { color: var(--accent); }
+nav a { color: #a8bdd4; text-decoration: none; margin-left: 24px; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+nav a:hover, nav a.active { color: white; }
+.logout-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white !important; padding: 7px 16px; border-radius: 8px; }
+.hero { background: linear-gradient(135deg, var(--navy) 0%, #1e3a6e 60%, #1a4fa3 100%); padding: 40px 40px 70px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(74,158,255,0.12) 0%, transparent 70%); border-radius: 50%; }
+.hero-content { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; }
+.hero-left p.greeting { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.hero-left h1 { font-family: 'Sora', sans-serif; font-size: 30px; font-weight: 700; color: white; margin-bottom: 8px; }
+.hero-left h1 span { color: var(--accent); }
+.hero-left p.sub { color: #a8bdd4; font-size: 14px; }
+.hero-right { display: flex; gap: 16px; }
+.hero-stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 16px 24px; text-align: center; min-width: 110px; }
+.hero-stat .num { font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 700; color: white; line-height: 1; margin-bottom: 6px; }
+.hero-stat .label { font-size: 12px; color: #a8bdd4; }
+.stats-strip { display: flex; gap: 16px; max-width: 1100px; margin: -30px auto 0; padding: 0 40px; position: relative; z-index: 10; }
+.stat-card { flex: 1; background: white; border-radius: 14px; padding: 18px 22px; box-shadow: var(--card-shadow); display: flex; align-items: center; gap: 14px; transition: transform 0.2s; animation: fadeUp 0.4s ease both; }
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+.stat-card:nth-child(3) { animation-delay: 0.3s; }
+.stat-card:hover { transform: translateY(-3px); }
+.stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.stat-icon.blue { background: #e8f0fe; }
+.stat-icon.green { background: #e6faf6; }
+.stat-icon.purple { background: #f0e8fe; }
+.stat-info p { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 3px; }
+.stat-info h3 { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; color: var(--navy); }
+.main { max-width: 1100px; margin: 36px auto; padding: 0 40px; }
+.section-title { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 600; color: var(--navy); margin-bottom: 16px; margin-top: 36px; }
+.filters { background: white; padding: 16px 20px; border-radius: 12px; display: flex; gap: 12px; margin-bottom: 20px; box-shadow: var(--card-shadow); }
+.filters input, .filters select { padding: 10px 14px; border-radius: 8px; border: 1.5px solid #e2e8f0; font-size: 14px; font-family: 'DM Sans', sans-serif; width: 100%; transition: border-color 0.2s; color: var(--navy); }
+.filters input:focus, .filters select:focus { outline: none; border-color: var(--accent); }
+.results-info { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.agent-card { background: white; border-radius: 16px; padding: 24px; box-shadow: var(--card-shadow); transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s; border: 2px solid transparent; animation: fadeUp 0.4s ease both; }
+.agent-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 16px 48px rgba(74,158,255,0.15); }
+.agent-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #f0f4fb; }
+.agent-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--accent)); display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: white; flex-shrink: 0; }
+.agent-name { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600; color: #163a6b; margin-bottom: 3px; }
+.agent-city { font-size: 13px; color: var(--muted); }
+.tags { margin-bottom: 10px; }
+.tag { display: inline-block; padding: 3px 10px; background: #e7effc; color: var(--blue); border-radius: 20px; font-size: 12px; font-weight: 500; margin-right: 5px; margin-bottom: 5px; }
+.agent-about { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.agent-exp { font-size: 13px; color: #444; margin-bottom: 14px; font-weight: 500; }
+.agent-exp span { color: var(--blue); font-weight: 600; }
+.view-btn { display: block; padding: 10px 14px; background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; text-align: center; transition: opacity 0.2s; border: none; cursor: pointer; width: 100%; font-family: 'DM Sans', sans-serif; }
+.view-btn:hover { opacity: 0.88; }
+.loading { text-align: center; color: var(--muted); padding: 60px 20px; grid-column: 1/-1; }
+.spinner { width: 36px; height: 36px; border: 3px solid #e2e8f0; border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 14px; }
+.empty-state { text-align: center; color: var(--muted); padding: 60px 20px; grid-column: 1/-1; }
+.empty-state .emoji { font-size: 44px; margin-bottom: 14px; }
+.empty-state h3 { font-family: 'Sora', sans-serif; color: var(--navy); margin-bottom: 8px; }
+.float-btns { position: fixed; bottom: 30px; right: 30px; z-index: 999; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.float-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; background: linear-gradient(135deg, #1a4fa3, #4a9eff); color: white; text-decoration: none; border-radius: 50px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(26,79,163,0.4); transition: all 0.2s; }
+.float-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(26,79,163,0.5); }
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(15,31,61,0.6); z-index: 200; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 20px; padding: 32px; width: 460px; max-width: 95vw; box-shadow: 0 24px 80px rgba(15,31,61,0.3); animation: modalIn 0.3s ease; }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-header h3 { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: var(--navy); }
+.modal-close { background: #f0f4fb; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 16px; cursor: pointer; color: var(--muted); }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--navy); background: white; transition: border-color 0.2s; }
+.form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
+.form-group textarea { resize: vertical; min-height: 90px; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f0f4fb; }
+.btn-cancel { padding: 10px 20px; background: #f0f4fb; border: none; border-radius: 10px; font-size: 14px; color: var(--muted); cursor: pointer; font-weight: 600; font-family: 'DM Sans', sans-serif; }
+.btn-send { padding: 10px 24px; background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Sora', sans-serif; }
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(100px); background: #0f1f3d; color: white; padding: 14px 24px; border-radius: 10px; font-size: 14px; font-weight: 500; z-index: 999; opacity: 0; transition: all 0.3s; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast.success { border-left: 4px solid #00d4aa; }
+.toast.error { border-left: 4px solid #e63946; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 768px) {
+    header { padding: 0 16px; }
+    .hero { padding: 28px 20px 60px; }
+    .hero-content { flex-direction: column; gap: 20px; align-items: flex-start; }
+    .stats-strip { flex-direction: column; padding: 0 20px; }
+    .main { padding: 0 20px; }
+    .filters { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Insure<span>Connect</span></div>
+    <nav>
+        <a href="agents.html" class="active">Agents</a>
+        <a href="policies.html">Policies</a>
+        <a href="utilities.html">Utilities</a>
+        <a href="clientpf.html">My Profile</a>
+        <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<div class="hero">
+    <div class="hero-content">
+        <div class="hero-left">
+            <p class="greeting">Client Dashboard</p>
+            <h1>Welcome, <span id="clientName">there</span> 👋</h1>
+            <p class="sub">Find the right insurance agent for your needs</p>
+        </div>
+        <div class="hero-right">
+            <div class="hero-stat"><div class="num" id="heroAgents">—</div><div class="label">Agents</div></div>
+            <div class="hero-stat"><div class="num" id="heroPolicies">—</div><div class="label">Policies</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="stats-strip">
+    <div class="stat-card"><div class="stat-icon blue">👨‍💼</div><div class="stat-info"><p>Available Agents</p><h3 id="statAgents">—</h3></div></div>
+    <div class="stat-card"><div class="stat-icon green">📋</div><div class="stat-info"><p>Available Policies</p><h3 id="statPolicies">—</h3></div></div>
+    <div class="stat-card"><div class="stat-icon purple">🛡️</div><div class="stat-info"><p>Insurance Types</p><h3>3</h3></div></div>
+</div>
+
+<div class="main">
+    <p class="section-title">Browse Insurance Agents</p>
+    <div class="filters">
+        <input type="text" id="searchInput" placeholder="🔍 Search by agent name">
+        <select id="cityFilter">
+            <option value="">All Cities</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Kochi">Kochi</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+        </select>
+        <select id="typeFilter">
+            <option value="">All Insurance Types</option>
+            <option value="Life">Life</option>
+            <option value="Health">Health</option>
+            <option value="Vehicle">Vehicle</option>
+        </select>
+    </div>
+    <div class="results-info" id="resultsInfo"></div>
+    <div class="agent-grid" id="agentGrid">
+        <div class="loading"><div class="spinner"></div>Loading agents...</div>
+    </div>
+</div>
+
+<div class="float-btns">
+    <a href="myrequests.html" class="float-btn">📋 My Requests</a>
+    <a href="compare.html" class="float-btn">⚖️ Compare</a>
+    <a href="analyzer.html" class="float-btn">🧠 Analyzer</a>
+</div>
+
+<!-- REQUEST MODAL -->
+<div class="modal-overlay" id="requestModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>📋 Send Insurance Request</h3>
+            <button class="modal-close" onclick="closeRequestModal()">✕</button>
+        </div>
+        <input type="hidden" id="modalAgentId">
+        <div class="form-group">
+            <label>Agent</label>
+            <div style="font-size:14px;font-weight:600;color:var(--navy);padding:4px 0" id="modalAgentName">—</div>
+        </div>
+        <div class="form-group">
+            <label>Insurance Type</label>
+            <select id="modalType">
+                <option value="">Select type...</option>
+                <option value="Life">Life Insurance</option>
+                <option value="Health">Health Insurance</option>
+                <option value="Vehicle">Vehicle Insurance</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Description (optional)</label>
+            <textarea id="modalDesc" placeholder="Describe your insurance needs..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeRequestModal()">Cancel</button>
+            <button class="btn-send" onclick="submitRequest()">Send Request →</button>
+        </div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "http://localhost:4321";
+const token = localStorage.getItem("token");
+const userName = localStorage.getItem("userName") || "there";
+let allAgents = [];
+
+document.getElementById("clientName").textContent = userName.split(" ")[0];
+
+async function loadData() {
+    try {
+        const agentRes = await fetch(`${API}/v1/agents`, { headers: { token } });
+        const agents = await agentRes.json();
+        allAgents = agentRes.ok ? agents : [];
+        document.getElementById("heroAgents").textContent = allAgents.length;
+        document.getElementById("statAgents").textContent = allAgents.length;
+        renderAgents();
+        const polRes = await fetch(`${API}/v1/policies`, { headers: { token } });
+        const policies = await polRes.json();
+        const polCount = polRes.ok ? policies.length : 0;
+        document.getElementById("heroPolicies").textContent = polCount;
+        document.getElementById("statPolicies").textContent = polCount;
+    } catch (err) {
+        showEmpty("Server error. Make sure backend is running.");
+    }
+}
+
+function renderAgents() {
+    const grid = document.getElementById("agentGrid");
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const city = document.getElementById("cityFilter").value;
+    const type = document.getElementById("typeFilter").value;
+    const filtered = allAgents.filter(agent => {
+        const name = agent.userId?.name || "";
+        return (
+            name.toLowerCase().includes(search) &&
+            (city === "" || (agent.city || "") === city) &&
+            (type === "" || (agent.insuranceTypes || []).includes(type))
+        );
+    });
+    document.getElementById("resultsInfo").textContent = `Showing ${filtered.length} agent${filtered.length !== 1 ? 's' : ''}`;
+    if (filtered.length === 0) { showEmpty("No agents match your search."); return; }
+    grid.innerHTML = "";
+    filtered.forEach((agent, i) => {
+        const name = agent.userId?.name || "Agent";
+        const company = agent.company?.name || "";
+        const card = document.createElement("div");
+        card.className = "agent-card";
+        card.style.animationDelay = `${i * 0.07}s`;
+        card.innerHTML = `
+<div class="agent-header">
+    <div class="agent-avatar">${name.charAt(0).toUpperCase()}</div>
+    <div>
+        <div class="agent-name">${name}</div>
+        <div class="agent-city">📍 ${agent.city || "Location not set"}${company ? ' · 🏢 ' + company : ''}</div>
+    </div>
+</div>
+<div class="tags">${(agent.insuranceTypes || []).map(t => `<span class="tag">${t}</span>`).join("")}</div>
+<div class="agent-about">${agent.about || "No description available"}</div>
+<div class="agent-exp">Experience: <span>${agent.experience || 0} years</span></div>
+<div style="display:flex; gap:8px; margin-top:10px;">
+    <button class="view-btn" onclick="sendRequest('${agent.userId._id}', '${name.replace(/'/g, "\'")}')">Send Request</button>
+    <a href="agentpublic.html?id=${agent.userId._id}" class="view-btn">View Profile →</a>
+</div>`;
+        grid.appendChild(card);
+    });
+}
+
+function sendRequest(agentId, agentName) {
+    document.getElementById("modalAgentId").value = agentId;
+    document.getElementById("modalAgentName").textContent = agentName;
+    document.getElementById("modalType").value = "";
+    document.getElementById("modalDesc").value = "";
+    document.getElementById("requestModal").classList.add("open");
+}
+
+function closeRequestModal() {
+    document.getElementById("requestModal").classList.remove("open");
+}
+
+function showToast(msg, type) {
+    type = type || "success";
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = "toast", 3500);
+}
+
+async function submitRequest() {
+    const agentId = document.getElementById("modalAgentId").value;
+    const type = document.getElementById("modalType").value;
+    const description = document.getElementById("modalDesc").value.trim();
+    if (!type) { showToast("Please select an insurance type", "error"); return; }
+    try {
+        const res = await fetch(`${API}/v1/request`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", token },
+            body: JSON.stringify({ type, agentId, description: description || "Client interested in insurance" })
+        });
+        const data = await res.json();
+        if (res.ok) { showToast("Request sent successfully! ✅"); closeRequestModal(); }
+        else { showToast(data.error || "Request failed", "error"); }
+    } catch (err) { showToast("Server error", "error"); }
+}
+
+function showEmpty(msg) {
+    document.getElementById("agentGrid").innerHTML = `<div class="empty-state"><div class="emoji">🔍</div><h3>No Agents Found</h3><p>${msg}</p></div>`;
+    document.getElementById("resultsInfo").textContent = "";
+}
+
+function logout() {
+    if (confirm("Are you sure you want to logout?")) { localStorage.clear(); window.location.href = "login.html"; }
+}
+
+document.getElementById("searchInput").addEventListener("input", renderAgents);
+document.getElementById("cityFilter").addEventListener("change", renderAgents);
+document.getElementById("typeFilter").addEventListener("change", renderAgents);
+
+loadData();
+</script>
+</body>
+</html>

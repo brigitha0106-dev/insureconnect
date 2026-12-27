@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile — InsureConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true" || localStorage.getItem("userRole") !== "client") {
+    window.location.href = "login.html";
+}
+</script>
+<style>
+:root {
+    --navy: #0f1f3d; --blue: #1a4fa3; --accent: #4a9eff;
+    --accent2: #00d4aa; --bg: #f0f4fb; --muted: #6b7f9e;
+    --card-shadow: 0 8px 32px rgba(15,31,61,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; }
+
+header { background: var(--navy); padding: 0 40px; height: 64px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+.logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: white; }
+.logo span { color: var(--accent); }
+nav a { color: #a8bdd4; text-decoration: none; margin-left: 24px; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+nav a:hover { color: white; }
+.logout-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white !important; padding: 7px 16px; border-radius: 8px; }
+
+/* PROFILE HERO */
+.profile-hero {
+    background: linear-gradient(135deg, var(--navy), #1a4fa3);
+    padding: 50px 40px 90px; text-align: center; position: relative; overflow: hidden;
+}
+.profile-hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(74,158,255,0.15) 0%, transparent 70%); border-radius: 50%; }
+.profile-hero::after { content: ''; position: absolute; bottom: -60px; left: 20%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(0,212,170,0.1) 0%, transparent 70%); border-radius: 50%; }
+
+.big-avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, #1a4fa3, var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Sora', sans-serif; font-size: 38px; font-weight: 700; color: white;
+    margin: 0 auto 18px;
+    border: 4px solid rgba(255,255,255,0.25);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    position: relative; z-index: 1;
+}
+
+.profile-hero h2 { font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 700; color: white; margin-bottom: 6px; position: relative; z-index: 1; }
+.profile-hero .email { color: #a8bdd4; font-size: 14px; position: relative; z-index: 1; margin-bottom: 12px; }
+.role-badge { display: inline-block; background: rgba(74,158,255,0.2); border: 1px solid rgba(74,158,255,0.4); color: var(--accent); padding: 5px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; position: relative; z-index: 1; }
+
+/* MAIN */
+.main { max-width: 680px; margin: -44px auto 60px; padding: 0 20px; position: relative; z-index: 10; }
+
+/* CARDS */
+.card { background: white; border-radius: 16px; padding: 28px; box-shadow: var(--card-shadow); margin-bottom: 20px; animation: fadeUp 0.4s ease both; }
+.card:nth-child(2) { animation-delay: 0.1s; }
+.card:nth-child(3) { animation-delay: 0.2s; }
+
+.card-title { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #f0f4fb; display: flex; justify-content: space-between; align-items: center; }
+
+.edit-toggle { background: var(--bg); border: 1.5px solid #e2e8f0; color: var(--blue); padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+.edit-toggle:hover { background: var(--blue); color: white; border-color: var(--blue); }
+
+/* INFO ROWS */
+.info-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid #f5f7fb; font-size: 14px; }
+.info-row:last-child { border-bottom: none; }
+.info-row .label { color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.info-row .value { font-weight: 600; color: var(--navy); }
+.status-active { color: #00b894; font-weight: 600; }
+
+/* EDIT MODE */
+.edit-mode { display: none; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group input, .form-group select { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--navy); transition: border-color 0.2s; background: white; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.save-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; border: none; border-radius: 10px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: opacity 0.2s, transform 0.2s; }
+.save-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.cancel-btn { width: 100%; padding: 11px; background: white; color: var(--muted); border: 1.5px solid #e2e8f0; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; margin-top: 8px; transition: all 0.2s; }
+.cancel-btn:hover { border-color: var(--muted); }
+
+.success-msg { display: none; background: #e6faf6; border: 1px solid #00d4aa; color: #007a5e; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-top: 12px; text-align: center; }
+
+/* LOGOUT CARD */
+.logout-card { background: white; border-radius: 16px; padding: 22px 28px; box-shadow: var(--card-shadow); display: flex; justify-content: space-between; align-items: center; animation: fadeUp 0.4s 0.3s ease both; }
+.logout-card div h4 { font-family: 'Sora', sans-serif; font-size: 15px; margin-bottom: 4px; color: var(--navy); }
+.logout-card div p { font-size: 13px; color: var(--muted); }
+.logout-red { background: #fff0f0; border: 1.5px solid #ffcccc; color: #e63946; padding: 9px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+.logout-red:hover { background: #e63946; color: white; border-color: #e63946; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 600px) {
+    header { padding: 0 20px; }
+    .profile-hero { padding: 36px 20px 70px; }
+    .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Insure<span>Connect</span></div>
+    <nav>
+        <a href="agents.html">Dashboard</a>
+        <a href="policies.html">Policies</a>
+        <a href="utilities.html">Utilities</a>
+        <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<!-- HERO -->
+<div class="profile-hero">
+    <div class="big-avatar" id="bigAvatar">?</div>
+    <h2 id="heroName">Loading...</h2>
+    <p class="email" id="heroEmail">—</p>
+    <div class="role-badge">✦ Client</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- INFO CARD -->
+    <div class="card">
+        <div class="card-title">
+            Personal Information
+            <button class="edit-toggle" id="editToggleBtn" onclick="toggleEdit()">✏️ Edit</button>
+        </div>
+
+        <!-- VIEW MODE -->
+        <div id="viewMode">
+            <div class="info-row">
+                <span class="label">👤 Full Name</span>
+                <span class="value" id="vName">—</span>
+            </div>
+            <div class="info-row">
+                <span class="label">📧 Email</span>
+                <span class="value" id="vEmail">—</span>
+            </div>
+            <div class="info-row">
+                <span class="label">📞 Phone</span>
+                <span class="value" id="vPhone">—</span>
+            </div>
+            <div class="info-row">
+                <span class="label">🌍 Country</span>
+                <span class="value" id="vCountry">—</span>
+            </div>
+            <div class="info-row">
+                <span class="label">🏠 Address</span>
+                <span class="value" id="vAddress">—</span>
+            </div>
+            <div class="info-row">
+                <span class="label">📮 ZIP Code</span>
+                <span class="value" id="vZip">—</span>
+            </div>
+            <div class="info-row">
+                <span class="label">✅ Status</span>
+                <span class="status-active">Active</span>
+            </div>
+        </div>
+
+        <!-- EDIT MODE -->
+        <div id="editMode" class="edit-mode">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="eName" placeholder="Your name">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="ePhone" placeholder="Phone number">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Country</label>
+                    <select id="eCountry">
+                        <option value="">Select country</option>
+                        <option value="India">India</option>
+                        <option value="United States">United States</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ZIP Code</label>
+                    <input type="text" id="eZip" placeholder="ZIP code">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <input type="text" id="eAddress" placeholder="Your address">
+            </div>
+            <button class="save-btn" onclick="saveProfile()">Save Changes</button>
+            <button class="cancel-btn" onclick="toggleEdit()">Cancel</button>
+            <div class="success-msg" id="successMsg">✅ Profile updated successfully!</div>
+        </div>
+    </div>
+
+    <!-- LOGOUT CARD -->
+    <div class="logout-card">
+        <div>
+            <h4>Sign Out</h4>
+            <p>You will be redirected to the login page</p>
+        </div>
+        <button class="logout-red" onclick="logout()">Logout →</button>
+    </div>
+
+</div>
+
+<script>
+const API = "http://localhost:4321";
+const token = localStorage.getItem("token");
+
+async function loadProfile() {
+    try {
+        const res = await fetch(`${API}/v1/client/profile`, { headers: { token } });
+        const data = await res.json();
+
+        if (!res.ok) { fillFromStorage(); return; }
+
+        const name = data.name || "—";
+        const email = data.email || localStorage.getItem("userEmail") || "—";
+        const phone = data.phone || "—";
+        const country = data.details?.country || "—";
+        const address = data.details?.address || "—";
+        const zip = data.details?.zip || "—";
+
+        // Hero
+        document.getElementById("bigAvatar").textContent = name.charAt(0).toUpperCase();
+        document.getElementById("heroName").textContent = name;
+        document.getElementById("heroEmail").textContent = email;
+
+        // View
+        document.getElementById("vName").textContent = name;
+        document.getElementById("vEmail").textContent = email;
+        document.getElementById("vPhone").textContent = phone;
+        document.getElementById("vCountry").textContent = country;
+        document.getElementById("vAddress").textContent = address;
+        document.getElementById("vZip").textContent = zip;
+
+        // Pre-fill edit
+        document.getElementById("eName").value = name !== "—" ? name : "";
+        document.getElementById("ePhone").value = phone !== "—" ? phone : "";
+        document.getElementById("eCountry").value = country !== "—" ? country : "";
+        document.getElementById("eAddress").value = address !== "—" ? address : "";
+        document.getElementById("eZip").value = zip !== "—" ? zip : "";
+
+    } catch (err) { fillFromStorage(); }
+}
+
+function fillFromStorage() {
+    const name = localStorage.getItem("userName") || "—";
+    const email = localStorage.getItem("userEmail") || "—";
+    document.getElementById("bigAvatar").textContent = name.charAt(0).toUpperCase();
+    document.getElementById("heroName").textContent = name;
+    document.getElementById("heroEmail").textContent = email;
+    document.getElementById("vName").textContent = name;
+    document.getElementById("vEmail").textContent = email;
+    document.getElementById("eName").value = name !== "—" ? name : "";
+}
+
+function toggleEdit() {
+    const view = document.getElementById("viewMode");
+    const edit = document.getElementById("editMode");
+    const btn = document.getElementById("editToggleBtn");
+    const isEditing = edit.style.display === "block";
+    edit.style.display = isEditing ? "none" : "block";
+    view.style.display = isEditing ? "block" : "none";
+    btn.textContent = isEditing ? "✏️ Edit" : "✕ Cancel";
+}
+
+async function saveProfile() {
+    const name = document.getElementById("eName").value.trim();
+    const phone = document.getElementById("ePhone").value.trim();
+    const country = document.getElementById("eCountry").value;
+    const address = document.getElementById("eAddress").value.trim();
+    const zip = document.getElementById("eZip").value.trim();
+
+    if (!name) return alert("Name is required");
+
+    try {
+        const res = await fetch(`${API}/v1/client/profile`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", token },
+            body: JSON.stringify({ name, phone, country, address, zip })
+        });
+
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || "Could not save"); return; }
+
+        localStorage.setItem("userName", name);
+
+        // Refresh view values
+        document.getElementById("vName").textContent = name;
+        document.getElementById("vPhone").textContent = phone || "—";
+        document.getElementById("vCountry").textContent = country || "—";
+        document.getElementById("vAddress").textContent = address || "—";
+        document.getElementById("vZip").textContent = zip || "—";
+        document.getElementById("heroName").textContent = name;
+        document.getElementById("bigAvatar").textContent = name.charAt(0).toUpperCase();
+
+        document.getElementById("successMsg").style.display = "block";
+        setTimeout(() => {
+            document.getElementById("successMsg").style.display = "none";
+            toggleEdit();
+        }, 2000);
+
+    } catch (err) { alert("Server error. Make sure backend is running."); }
+}
+
+function logout() {
+    if (confirm("Are you sure you want to logout?")) {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+}
+
+loadProfile();
+</script>
+</body>
+</html>

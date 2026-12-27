@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Dashboard — InsureConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true" || localStorage.getItem("userRole") !== "agent") {
+    window.location.href = "login.html";
+}
+</script>
+<style>
+:root {
+    --navy: #0f1f3d; --blue: #1a4fa3; --accent: #4a9eff;
+    --bg: #f0f4fb; --muted: #6b7f9e;
+    --card-shadow: 0 8px 32px rgba(15,31,61,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; }
+
+header { background: var(--navy); padding: 0 40px; height: 64px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+.logo { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: white; }
+.logo span { color: var(--accent); }
+nav a { color: #a8bdd4; text-decoration: none; margin-left: 24px; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+nav a:hover, nav a.active { color: white; }
+.logout-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white !important; padding: 7px 16px; border-radius: 8px; }
+
+.hero { background: linear-gradient(135deg, var(--navy) 0%, #1e3a6e 60%, #1a4fa3 100%); padding: 40px 40px 70px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 350px; height: 350px; background: radial-gradient(circle, rgba(74,158,255,0.12) 0%, transparent 70%); border-radius: 50%; }
+.hero-content { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; }
+.hero-left p.greeting { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.hero-left h1 { font-family: 'Sora', sans-serif; font-size: 30px; font-weight: 700; color: white; margin-bottom: 8px; }
+.hero-left h1 span { color: var(--accent); }
+.hero-left p.sub { color: #a8bdd4; font-size: 14px; }
+.hero-right { display: flex; gap: 16px; }
+.hero-stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 16px 24px; text-align: center; min-width: 110px; }
+.hero-stat .num { font-family: 'Sora', sans-serif; font-size: 28px; font-weight: 700; color: white; line-height: 1; margin-bottom: 6px; }
+.hero-stat .label { font-size: 12px; color: #a8bdd4; }
+
+.stats-strip { display: flex; gap: 16px; max-width: 1100px; margin: -30px auto 0; padding: 0 40px; position: relative; z-index: 10; }
+.stat-card { flex: 1; background: white; border-radius: 14px; padding: 18px 22px; box-shadow: var(--card-shadow); display: flex; align-items: center; gap: 14px; transition: transform 0.2s; animation: fadeUp 0.4s ease both; }
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+.stat-card:nth-child(3) { animation-delay: 0.3s; }
+.stat-card:hover { transform: translateY(-3px); }
+.stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.stat-icon.blue { background: #e8f0fe; }
+.stat-icon.green { background: #e6faf6; }
+.stat-icon.orange { background: #fff3e8; }
+.stat-info p { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 3px; }
+.stat-info h3 { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; color: var(--navy); }
+
+.main { max-width: 1100px; margin: 36px auto; padding: 0 40px 60px; }
+.section-title { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 600; color: var(--navy); margin-bottom: 16px; margin-top: 36px; }
+
+/* REQUEST CARDS */
+.request-card { background: white; border-radius: 16px; padding: 24px; box-shadow: var(--card-shadow); margin-bottom: 16px; border-left: 4px solid #e2e8f0; transition: all 0.2s; animation: fadeUp 0.4s ease both; }
+.request-card.pending { border-left-color: #f59e0b; }
+.request-card.responded { border-left-color: #10b981; }
+.request-card.closed { border-left-color: #6b7280; }
+.request-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(15,31,61,0.15); }
+
+.req-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.req-client h4 { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 3px; }
+.req-client p { font-size: 13px; color: var(--muted); }
+
+.badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge.pending { background: #fff8e6; color: #d97706; }
+.badge.responded { background: #e6faf6; color: #059669; }
+.badge.closed { background: #f3f4f6; color: #6b7280; }
+
+.req-type { display: inline-block; padding: 3px 10px; background: #e7effc; color: var(--blue); border-radius: 20px; font-size: 12px; font-weight: 500; margin-bottom: 10px; }
+.req-date { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.req-body { font-size: 14px; color: #4a5568; line-height: 1.6; padding: 12px 16px; background: #f8faff; border-radius: 8px; margin-bottom: 14px; }
+
+.agent-reply { background: #e6faf6; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; }
+.agent-reply .reply-label { font-size: 11px; font-weight: 600; color: #059669; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.agent-reply .reply-text { font-size: 14px; color: #065f46; line-height: 1.6; }
+
+.respond-form { display: none; margin-top: 12px; }
+.respond-form textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--navy); resize: vertical; min-height: 90px; transition: border-color 0.2s; }
+.respond-form textarea:focus { outline: none; border-color: var(--accent); }
+.form-btns { display: flex; gap: 10px; margin-top: 10px; }
+.send-btn { flex: 1; padding: 10px; background: linear-gradient(135deg, var(--blue), var(--accent)); color: white; border: none; border-radius: 8px; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+.send-btn:hover { opacity: 0.88; }
+.cancel-btn { padding: 10px 16px; background: white; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.reply-btn { padding: 8px 16px; background: var(--bg); border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--blue); cursor: pointer; transition: all 0.2s; }
+.reply-btn:hover { background: var(--blue); color: white; border-color: var(--blue); }
+
+.empty-state { text-align: center; padding: 60px 20px; background: white; border-radius: 16px; box-shadow: var(--card-shadow); color: var(--muted); }
+.empty-state .emoji { font-size: 44px; margin-bottom: 14px; }
+.empty-state h3 { font-family: 'Sora', sans-serif; color: var(--navy); margin-bottom: 8px; }
+
+/* TABS */
+.tab-row { display: flex; gap: 8px; margin-bottom: 20px; }
+.tab-btn { padding: 10px 22px; border-radius: 10px; border: 2px solid #e2e8f0; background: white; font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+.tab-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* KANBAN */
+.kanban-toolbar { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+.kanban-search { flex: 1; min-width: 200px; padding: 9px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--navy); transition: border-color 0.2s; }
+.kanban-search:focus { outline: none; border-color: var(--accent); }
+.kanban-filter { padding: 9px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--navy); background: white; cursor: pointer; }
+
+.kanban-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
+.kanban-col { background: #f8faff; border-radius: 14px; padding: 16px; min-height: 300px; }
+.kanban-col-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 2px solid #e8eef8; }
+.kanban-col-header h4 { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 700; color: var(--navy); }
+.col-count { background: white; border: 1.5px solid #e2e8f0; border-radius: 20px; padding: 2px 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+.kanban-card { background: white; border-radius: 10px; padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(15,31,61,0.08); cursor: grab; transition: all 0.2s; border-left: 3px solid #e2e8f0; }
+.kanban-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,31,61,0.12); }
+.kanban-card.dragging { opacity: 0.5; cursor: grabbing; }
+.kanban-card.drag-over { border: 2px dashed var(--accent); background: #f0f8ff; }
+
+.kanban-card .kc-name { font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+.kanban-card .kc-type { display: inline-block; padding: 2px 8px; background: #e7effc; color: var(--blue); border-radius: 20px; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+.kanban-card .kc-date { font-size: 11px; color: var(--muted); }
+.kanban-card .kc-desc { font-size: 12px; color: #6b7f9e; margin-top: 6px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.col-new .kanban-col-header { border-bottom-color: #fde68a; }
+.col-new .kanban-col-header h4 { color: #d97706; }
+.col-discussion .kanban-col-header { border-bottom-color: #93c5fd; }
+.col-discussion .kanban-col-header h4 { color: #1a4fa3; }
+.col-issued .kanban-col-header { border-bottom-color: #a7f3d0; }
+.col-issued .kanban-col-header h4 { color: #059669; }
+.col-done .kanban-col-header { border-bottom-color: #d1d5db; }
+.col-done .kanban-col-header h4 { color: #6b7280; }
+
+.col-new .kanban-card { border-left-color: #f59e0b; }
+.col-discussion .kanban-card { border-left-color: #4a9eff; }
+.col-issued .kanban-card { border-left-color: #10b981; }
+.col-done .kanban-card { border-left-color: #9ca3af; }
+
+.kanban-col.drag-target { background: #eef4ff; border: 2px dashed var(--accent); }
+
+@media (max-width: 900px) { .kanban-board { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .kanban-board { grid-template-columns: 1fr; } }
+
+.toast { position: fixed; bottom: 30px; right: 30px; background: #0f1f3d; color: white; padding: 14px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; z-index: 999; transform: translateY(100px); opacity: 0; transition: all 0.3s; pointer-events: none; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-left: 4px solid #00d4aa; }
+.toast.error { border-left: 4px solid #e63946; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+    header { padding: 0 16px; }
+    .hero { padding: 28px 20px 60px; }
+    .hero-content { flex-direction: column; gap: 20px; align-items: flex-start; }
+    .stats-strip { flex-direction: column; padding: 0 20px; }
+    .main { padding: 0 20px 40px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Insure<span>Connect</span></div>
+    <nav>
+        <a href="agentdash.html" class="active">Dashboard</a>
+        <a href="agentpf.html">My Profile</a>
+        <a href="policies.html">Policies</a>
+        <a href="utilities.html">Utilities</a>
+        <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+    </nav>
+</header>
+
+<div class="hero">
+    <div class="hero-content">
+        <div class="hero-left">
+            <p class="greeting">Agent Dashboard</p>
+            <h1>Welcome, <span id="agentName">there</span> 👋</h1>
+            <p class="sub">Manage your client requests and profile</p>
+        </div>
+        <div class="hero-right">
+            <div class="hero-stat">
+                <div class="num" id="heroRequests">—</div>
+                <div class="label">Requests</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num" id="heroPending">—</div>
+                <div class="label">Pending</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="stats-strip">
+    <div class="stat-card">
+        <div class="stat-icon blue">📨</div>
+        <div class="stat-info"><p>Total Requests</p><h3 id="statTotal">—</h3></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">⏳</div>
+        <div class="stat-info"><p>Pending</p><h3 id="statPending">—</h3></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div class="stat-info"><p>Responded</p><h3 id="statResponded">—</h3></div>
+    </div>
+</div>
+
+<div class="main">
+    <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('requests', this)">📨 Client Requests</button>
+        <button class="tab-btn" onclick="switchTab('kanban', this)">🗂️ Kanban Board</button>
+    </div>
+    <div class="tab-content active" id="tab-requests">
+        <div id="requestsContainer">
+            <div class="empty-state">
+                <div class="emoji">⏳</div>
+                <p>Loading requests...</p>
+            </div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-kanban">
+        <div class="kanban-toolbar">
+            <input class="kanban-search" type="text" placeholder="🔍 Search clients..." oninput="filterKanban(this.value)">
+            <select class="kanban-filter" onchange="filterKanbanType(this.value)">
+                <option value="">All Types</option>
+                <option value="Life">Life</option>
+                <option value="Health">Health</option>
+                <option value="Vehicle">Vehicle</option>
+            </select>
+        </div>
+        <div class="kanban-board">
+            <div class="kanban-col col-new" id="col-new" ondragover="onDragOver(event)" ondrop="onDrop(event, 'new')" ondragleave="onDragLeave(event)">
+                <div class="kanban-col-header"><h4>📥 New Requests</h4><span class="col-count" id="count-new">0</span></div>
+                <div class="col-cards" id="cards-new"></div>
+            </div>
+            <div class="kanban-col col-discussion" id="col-discussion" ondragover="onDragOver(event)" ondrop="onDrop(event, 'discussion')" ondragleave="onDragLeave(event)">
+                <div class="kanban-col-header"><h4>💬 In Discussion</h4><span class="col-count" id="count-discussion">0</span></div>
+                <div class="col-cards" id="cards-discussion"></div>
+            </div>
+            <div class="kanban-col col-issued" id="col-issued" ondragover="onDragOver(event)" ondrop="onDrop(event, 'issued')" ondragleave="onDragLeave(event)">
+                <div class="kanban-col-header"><h4>📋 Policy Issued</h4><span class="col-count" id="count-issued">0</span></div>
+                <div class="col-cards" id="cards-issued"></div>
+            </div>
+            <div class="kanban-col col-done" id="col-done" ondragover="onDragOver(event)" ondrop="onDrop(event, 'done')" ondragleave="onDragLeave(event)">
+                <div class="kanban-col-header"><h4>✅ Done</h4><span class="col-count" id="count-done">0</span></div>
+                <div class="col-cards" id="cards-done"></div>
+            </div>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "http://localhost:4321";
+const token = localStorage.getItem("token");
+document.getElementById("agentName").textContent = (localStorage.getItem("userName") || "there").split(" ")[0];
+
+function showToast(msg, type = "success") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = "toast", 3500);
+}
+
+let allRequests = [];
+let draggedId = null;
+let kanbanState = JSON.parse(localStorage.getItem('kanbanState') || '{}');
+const colMap = { pending: 'new', responded: 'discussion', issued: 'issued', closed: 'done' };
+
+async function loadRequests() {
+    try {
+        const res = await fetch(`${API}/v1/agent/requests`, { headers: { token } });
+        const requests = await res.json();
+        if (!res.ok) { showEmpty("Could not load requests."); return; }
+
+        allRequests = requests;
+        const total = requests.length;
+        const pending = requests.filter(r => r.status === 'pending').length;
+        const responded = requests.filter(r => r.status === 'responded').length;
+
+        document.getElementById("heroRequests").textContent = total;
+        document.getElementById("heroPending").textContent = pending;
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statPending").textContent = pending;
+        document.getElementById("statResponded").textContent = responded;
+
+        renderRequests(requests);
+    } catch (err) {
+        showEmpty("Server error. Make sure backend is running.");
+    }
+}
+
+function renderRequests(requests) {
+    const container = document.getElementById("requestsContainer");
+    if (requests.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="emoji">📭</div>
+                <h3>No Requests Yet</h3>
+                <p>Complete your profile so clients can find and contact you!</p>
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = requests.map((r, i) => `
+        <div class="request-card ${r.status}" style="animation-delay:${i * 0.07}s">
+            <div class="req-header">
+                <div class="req-client">
+                    <h4>👤 ${r.clientId?.name || 'Client'}</h4>
+                    <p>${r.clientId?.email || ''}</p>
+                </div>
+                <span class="badge ${r.status}">${r.status}</span>
+            </div>
+            <div><span class="req-type">🛡️ ${r.type}</span></div>
+            <div class="req-date">📅 ${new Date(r.createdAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}</div>
+            <div class="req-body">${r.description || 'No description provided.'}</div>
+
+            ${r.agentResponse ? `
+                <div class="agent-reply">
+                    <div class="reply-label">✅ Your Response · ${r.respondedAt ? new Date(r.respondedAt).toLocaleDateString() : ''}</div>
+                    <div class="reply-text">${r.agentResponse}</div>
+                </div>
+                <button class="reply-btn" onclick="toggleForm('${r._id}')">✏️ Edit Response</button>
+            ` : `
+                <button class="reply-btn" onclick="toggleForm('${r._id}')">💬 Reply to Client</button>
+            `}
+
+            <div class="respond-form" id="form-${r._id}">
+                <textarea id="text-${r._id}" placeholder="Type your response to the client...">${r.agentResponse || ''}</textarea>
+                <div class="form-btns">
+                    <button class="send-btn" onclick="sendResponse('${r._id}')">Send Response ✓</button>
+                    <button class="cancel-btn" onclick="toggleForm('${r._id}')">Cancel</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function toggleForm(id) {
+    const form = document.getElementById(`form-${id}`);
+    form.style.display = form.style.display === 'block' ? 'none' : 'block';
+    if (form.style.display === 'block') document.getElementById(`text-${id}`).focus();
+}
+
+async function sendResponse(id) {
+    const response = document.getElementById(`text-${id}`).value.trim();
+    if (!response) { showToast("Please type a response first", "error"); return; }
+
+    try {
+        const res = await fetch(`${API}/v1/agent/requests/${id}/respond`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", token },
+            body: JSON.stringify({ response })
+        });
+        const data = await res.json();
+        if (!res.ok) { showToast(data.error || "Could not send", "error"); return; }
+        showToast("Response sent! ✅");
+        loadRequests();
+    } catch (err) {
+        showToast("Server error", "error");
+    }
+}
+
+function logout() {
+    if (confirm("Are you sure you want to logout?")) { localStorage.clear(); window.location.href = "login.html"; }
+}
+
+// ── TABS ──────────────────────────────────────
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${name}`).classList.add('active');
+    btn.classList.add('active');
+    if (name === 'kanban') renderKanban(allRequests);
+}
+
+// ── KANBAN ─────────────────────────────────────
+function renderKanban(requests, search = '', type = '') {
+    const cols = { new: [], discussion: [], issued: [], done: [] };
+    requests.forEach(r => {
+        const col = kanbanState[r._id] || colMap[r.status] || 'new';
+        if (search && !r.clientId?.name?.toLowerCase().includes(search.toLowerCase())) return;
+        if (type && r.type !== type) return;
+        cols[col].push(r);
+    });
+    ['new', 'discussion', 'issued', 'done'].forEach(col => {
+        document.getElementById(`count-${col}`).textContent = cols[col].length;
+        document.getElementById(`cards-${col}`).innerHTML = cols[col].length === 0
+            ? `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">No requests</div>`
+            : cols[col].map(r => `
+                <div class="kanban-card" draggable="true"
+                    ondragstart="onDragStart(event, '${r._id}')"
+                    ondragend="onDragEnd(event)">
+                    <div class="kc-name">👤 ${r.clientId?.name || 'Client'}</div>
+                    <div><span class="kc-type">${r.type}</span></div>
+                    <div class="kc-date">📅 ${new Date(r.createdAt).toLocaleDateString()}</div>
+                    <div class="kc-desc">${r.description || 'No description'}</div>
+                </div>
+            `).join('');
+    });
+}
+
+function filterKanban(search) { renderKanban(allRequests, search, document.querySelector('.kanban-filter').value); }
+function filterKanbanType(type) { renderKanban(allRequests, document.querySelector('.kanban-search').value, type); }
+
+function onDragStart(e, id) { draggedId = id; e.target.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; }
+function onDragEnd(e) { e.target.classList.remove('dragging'); }
+function onDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-target'); }
+function onDragLeave(e) { e.currentTarget.classList.remove('drag-target'); }
+function onDrop(e, col) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-target');
+    if (!draggedId) return;
+    kanbanState[draggedId] = col;
+    localStorage.setItem('kanbanState', JSON.stringify(kanbanState));
+    renderKanban(allRequests, document.querySelector('.kanban-search').value, document.querySelector('.kanban-filter').value);
+    const labels = { new: 'New Requests', discussion: 'In Discussion', issued: 'Policy Issued', done: 'Done' };
+    showToast(`Moved to ${labels[col]}! ✅`);
+    draggedId = null;
+}
+
+
+loadRequests();
+</script>
+</body>
+</html>

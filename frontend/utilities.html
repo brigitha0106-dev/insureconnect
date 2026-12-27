@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Utilities - Calculator</title>
+
+<!-- LOGIN PROTECTION -->
+<script>
+if (!localStorage.getItem("isLoggedIn")) {
+    window.location.href = "login.html";
+}
+</script>
+
+<style>
+/* Page */
+body{
+    margin:0;
+    font-family:"Segoe UI", Arial, sans-serif;
+    background:linear-gradient(180deg,#1a2b4c,#2f4f7a);
+}
+
+/* Header */
+header{
+    background:#1f335d;
+    color:white;
+    padding:16px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header h2{
+    margin:0;
+}
+
+.navbar{
+    display:flex;
+    align-items:center;
+}
+
+.navbar a{
+    color:#e5ecf5;
+    margin-left:20px;
+    text-decoration:none;
+    font-weight:500;
+}
+
+/* Dropdown */
+.dropdown{
+    position:relative;
+    margin-left:20px;
+}
+
+.dropbtn{
+    background:none;
+    border:none;
+    color:#e5ecf5;
+    font-size:16px;
+    font-weight:500;
+    cursor:pointer;
+}
+
+.dropdown-content{
+    display:none;
+    position:absolute;
+    top:35px;
+    left:0;
+    background:white;
+    min-width:260px;
+    border-radius:10px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    z-index:10;
+}
+
+.dropdown-content a{
+    display:block;
+    padding:12px 16px;
+    color:#102028;
+    text-decoration:none;
+    font-weight:500;
+}
+
+.dropdown-content a:hover{
+    background:#f0f4ff;
+}
+
+.dropdown:hover .dropdown-content{
+    display:block;
+}
+
+/* Calculator */
+.calculator-box{
+    max-width:500px;
+    margin:60px auto;
+    background:white;
+    padding:30px;
+    border-radius:14px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.calculator-box input{
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.calculator-box button{
+    width:100%;
+    padding:12px;
+    background:#1f4fa3;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER FIRST -->
+<header>
+    <h2>InsureConnect</h2>
+
+    <nav class="navbar">
+        <a href="agents.html">Home</a>
+
+        <div class="dropdown">
+            <button class="dropbtn">Utilities ▾</button>
+            <div class="dropdown-content">
+                <a href="#premiumCalculator">Insurance Premium Calculator</a>
+                <a href="cal.html">Basic Calculator</a>
+            </div>
+        </div>
+
+        <a href="login.html">Logout</a>
+    </nav>
+</header>
+
+<!-- CALCULATOR SECTION -->
+<div class="calculator-box" id="premiumCalculator">
+    <h3>Insurance Premium Calculator</h3>
+
+    <input type="number" id="coverage" placeholder="Coverage Amount (₹)">
+    <input type="number" id="years" placeholder="Policy Duration (Years)">
+
+    <button onclick="calculatePremium()">Calculate</button>
+    <p id="result"></p>
+</div>
+
+<script src="utilities.js"></script>
+</body>
+</html>
